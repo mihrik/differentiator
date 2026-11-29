@@ -37,6 +37,7 @@ static operation operations[OPERATIONS_QUANTITY] =
 
 static int pic_num = 0;
 static int node_num = 0;
+static int operation_num = 1;
 
 error_codes print_spears(node_t *root, FILE *png)
 {
@@ -404,11 +405,49 @@ void log_latex_dump(FILE *tex, node_t *root)
     }
 }
 
+void teach_me(FILE *tex, node_t *root, variable var)
+{
+    fprintf(tex, "\\S13. Производная. Дифференциал функции.\\\\");
+    fprintf(tex, "\\\\...\\\\\\\\");
+    fprintf(tex, "14. Найти производную функции y = f(x), если:\\\\");
+    fprintf(tex, "y = ");
+    op_latex_dump(tex, root);
+    fprintf(tex, "\\\\");
+    fprintf(tex, "Решение:\\\\\\\\");
+    mathematical_analysis(tex, root, var);
+}
 
+void mathematical_analysis(FILE *tex, node_t *root, variable var)
+{
+    if (root == NULL || root->type == NUM || root->type == VAR)
+        return;
+
+    bool err = false;
+    node_t *derivative = find_derivative(root, &err, var);
+
+    fprintf(tex, "%d) (", operation_num++);
+    op_latex_dump(tex, root);
+    fprintf(tex, ")' = ");
+    op_latex_dump(tex, derivative);
+    tree_dtor(derivative);
+    fprintf(tex, "\\\\");
+    mathematical_analysis(tex, root->left_child, var);
+    mathematical_analysis(tex, root->right_child, var);
+}
 
 void op_latex_dump(FILE *tex, node_t *root)
 {
+    fprintf(tex, "$");
+    if (root->left_child == NULL)
+    {
+        fprintf(tex, "%g\\\\", eval_equation(root, 1));
+        fprintf(tex, "$");
+
+        return;
+    }
+
     operations[root->value.op - 1].latex_f(tex, root);
+    fprintf(tex, "$");
 }
 
 void var_latex_dump(FILE *tex, node_t *root)

@@ -14,7 +14,6 @@ int main(void)
     read_equation(fp, root, NULL);
     node_t *simplified_root = copy_node(root, NULL);
     simplifier(&simplified_root, &error);
-    latex_dump(tex, simplified_root);
     if (error)
     {
         tree_dtor(root);
@@ -40,7 +39,7 @@ int main(void)
         return 0;
     }
     //printf("%lg = f'(0)\n", eval_equation(first_div, 0));
-    latex_dump(tex, first_div);
+    teach_me(tex, simplified_root, VAR_X);
     print_html(first_div, FNAME, PIC_NAME);
 
     tree_dtor(root);

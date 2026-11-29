@@ -179,7 +179,7 @@ node_t * diff(const node_t *node, variable var)
         case NUM: return _NUM(0);
         case VAR: return _NUM(node->value.var == var);
         case OP : return differentiate_op(node, var);
-        default :  PRINT_COLOR(EXTRA_RED_, "Неизвестный член выражения\n"); return NULL; // TODO WARNING
+        default :  PRINT_COLOR(EXTRA_RED_, "Неизвестный член выражения\n"); return NULL;
     }
 
     return NULL;

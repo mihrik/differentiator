@@ -37,5 +37,7 @@ void ch_latex_dump(FILE *tex, node_t *root);
 void th_latex_dump(FILE *tex, node_t *root);
 void cth_latex_dump(FILE *tex, node_t *root);
 void sh_latex_dump(FILE *tex, node_t *root);
+void mathematical_analysis(FILE *tex, node_t *root, variable var);
+void teach_me(FILE *tex, node_t *root, variable var);
 
 #endif
