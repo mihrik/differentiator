@@ -1,6 +1,7 @@
 #include "../h_files/diff.h"
 #include "../h_files/dump.h"
 #include "../h_files/dsl.h"
+#include "../h_files/tree.h"
 
 int main(void)
 {

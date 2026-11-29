@@ -1,5 +1,39 @@
 #include "../h_files/dump.h"
 #include "../h_files/colors.h"
+#include "../h_files/tree.h"
+
+const int MAX_OPEARION_NAME_LEN = 10;
+const int OPERATIONS_QUANTITY   = 20;
+
+typedef struct operation
+{
+    const char name[MAX_OPEARION_NAME_LEN];
+    arithmetic_op op;
+    void (*latex_f)(FILE *tex, node_t *root);
+
+} operation;
+
+static operation operations[OPERATIONS_QUANTITY] =
+{
+    {.name = "add"   , .op = ADD   , .latex_f = add_latex_dump   },
+    {.name = "sub"   , .op = SUB   , .latex_f = sub_latex_dump   },
+    {.name = "mul"   , .op = MUL   , .latex_f = mul_latex_dump   },
+    {.name = "div"   , .op = DIV   , .latex_f = div_latex_dump   },
+    {.name = "exp"   , .op = EXP   , .latex_f = exp_latex_dump   },
+    {.name = "log"   , .op = LOG   , .latex_f = log_latex_dump   },
+    {.name = "cos"   , .op = COS   , .latex_f = cos_latex_dump   },
+    {.name = "sin"   , .op = SIN   , .latex_f = sin_latex_dump   },
+    {.name = "tan"   , .op = TAN   , .latex_f = tan_latex_dump   },
+    {.name = "cot"   , .op = COT   , .latex_f = cot_latex_dump   },
+    {.name = "arcsin", .op = ARCSIN, .latex_f = arcsin_latex_dump},
+    {.name = "arccos", .op = ARCCOS, .latex_f = arccos_latex_dump},
+    {.name = "arctan", .op = ARCTAN, .latex_f = arctan_latex_dump},
+    {.name = "arccot", .op = ARCCOT, .latex_f = arccot_latex_dump},
+    {.name = "th"    , .op = TH    , .latex_f = th_latex_dump    },
+    {.name = "cth"   , .op = CTH   , .latex_f = cth_latex_dump   },
+    {.name = "sh"    , .op = SH    , .latex_f = sh_latex_dump    },
+    {.name = "ch"    , .op = CH    , .latex_f = ch_latex_dump    }
+};
 
 static int pic_num = 0;
 static int node_num = 0;
@@ -135,133 +169,12 @@ void dump_var(FILE *png, node_t *root)
 
 #undef PRINT_VAR_NODE
 
-#define PRINT_NODE_(x) {\
-    fprintf(png, "node%d [shape=circle; style = filled; fillcolor = \"#bdc951\"; color = \"#000000\";\n", node_num);\
-    fprintf(png, "  label = \"%s\"; ]\n\n", #x);\
-}
-
 void dump_op(FILE *png, node_t *root)
 {
-    switch (root->value.op)
-    {
-        case ADD   :
-        {
-            PRINT_NODE_(+);
-
-            break;
-        }
-        case MUL   :
-        {
-            PRINT_NODE_(*);
-
-            break;
-        }
-        case SUB   :
-        {
-            PRINT_NODE_(-);
-
-            break;
-        }
-        case DIV   :
-        {
-            PRINT_NODE_(/);
-
-            break;
-        }
-        case EXP   :
-        {
-            PRINT_NODE_(^);
-
-            break;
-        }
-        case LOG   :
-        {
-            PRINT_NODE_(LOG);
-
-            break;
-        }
-        case COS   :
-        {
-            PRINT_NODE_(COS);
-
-            break;
-        }
-        case SIN   :
-        {
-            PRINT_NODE_(SIN);
-
-            break;
-        }
-        case TAN   :
-        {
-            PRINT_NODE_(TAN);
-
-            break;
-        }
-        case COT   :
-        {
-            PRINT_NODE_(COT);
-
-            break;
-        }
-        case ARCCOS:
-        {
-            PRINT_NODE_(ARCCOS);
-
-            break;
-        }
-        case ARCSIN:
-        {
-            PRINT_NODE_(ARCSIN);
-
-            break;
-        }
-        case ARCTAN:
-        {
-            PRINT_NODE_(ARCTAN);
-
-            break;
-        }
-        case ARCCOT:
-        {
-            PRINT_NODE_(ARCCOT);
-
-            break;
-        }
-        case CH    :
-        {
-            PRINT_NODE_(CH);
-
-            break;
-        }
-        case SH    :
-        {
-            PRINT_NODE_(SH);
-
-            break;
-        }
-        case TH    :
-        {
-            PRINT_NODE_(TH);
-
-            break;
-        }
-        case CTH   :
-        {
-            PRINT_NODE_(CTH);
-
-            break;
-        }
-        case UKS:
-        {
-            PRINT_NODE_(Unknown_sign);
-
-            break;
-        }
-    }
+    fprintf(png, "node%d [shape=circle; style = filled; fillcolor = \"#bdc951\"; color = \"#000000\";\n", node_num);\
+    fprintf(png, "  label = \"%s\"; ]\n\n", operations[root->value.op - 1].name);\
 }
 
-#undef PRINT_NODE_
 
 void dump_val(FILE *png, node_t *root)
 {
@@ -491,120 +404,11 @@ void log_latex_dump(FILE *tex, node_t *root)
     }
 }
 
+
+
 void op_latex_dump(FILE *tex, node_t *root)
 {
-    switch (root->value.op)
-    {
-        case ADD   :
-        {
-            add_latex_dump(tex, root);
-
-            break;
-        }
-        case SUB   :
-        {
-            sub_latex_dump(tex, root);
-
-            break;
-        }
-        case MUL   :
-        {
-            mul_latex_dump(tex, root);
-
-            break;
-        }
-        case DIV   :
-        {
-            div_latex_dump(tex, root);
-
-            break;
-        }
-        case EXP   :
-        {
-            exp_latex_dump(tex, root);
-
-            break;
-        }
-        case LOG   :
-        {
-            log_latex_dump(tex, root);
-
-            break;
-        }
-        case COS   :
-        {
-            cos_latex_dump(tex, root);
-
-            break;
-        }
-        case SIN   :
-        {
-            sin_latex_dump(tex, root);
-
-            break;
-        }
-        case TAN   :
-        {
-            tan_latex_dump(tex, root);
-
-            break;
-        }
-        case COT   :
-        {
-            cot_latex_dump(tex, root);
-
-            break;
-        }
-        case ARCCOS:
-        {
-            arccos_latex_dump(tex, root);
-
-            break;
-        }
-        case ARCSIN:
-        {
-            arcsin_latex_dump(tex, root);
-
-            break;
-        }
-        case ARCTAN:
-        {
-            arctan_latex_dump(tex, root);
-
-            break;
-        }
-        case ARCCOT:
-        {
-            arccot_latex_dump(tex, root);
-
-            break;
-        }
-        case CH    :
-        {
-            ch_latex_dump(tex, root);
-
-            break;
-        }
-        case SH    :
-        {
-            sh_latex_dump(tex, root);
-
-            break;
-        }
-        case TH    :
-        {
-            th_latex_dump(tex, root);
-
-            break;
-        }
-        case CTH   :
-        {
-            cth_latex_dump(tex, root);
-
-            break;
-        }
-        case UKS   : break;
-    }
+    operations[root->value.op - 1].latex_f(tex, root);
 }
 
 void var_latex_dump(FILE *tex, node_t *root)
