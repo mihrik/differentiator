@@ -2,18 +2,17 @@
 #include "../h_files/colors.h"
 #include "../h_files/tree.h"
 
-const int MAX_OPEARION_NAME_LEN = 10;
-const int OPERATIONS_QUANTITY   = 20;
+const int MAX_OPERATION_NAME_LEN = 10;
 
 typedef struct operation
 {
-    const char name[MAX_OPEARION_NAME_LEN];
+    const char name[MAX_OPERATION_NAME_LEN];
     arithmetic_op op;
     void (*latex_f)(FILE *tex, node_t *root);
 
 } operation;
 
-static operation operations[OPERATIONS_QUANTITY] =
+static operation operations[] =
 {
     {.name = "add"   , .op = ADD   , .latex_f = add_latex_dump   },
     {.name = "sub"   , .op = SUB   , .latex_f = sub_latex_dump   },
@@ -285,9 +284,9 @@ void exp_latex_dump(FILE *tex, node_t *root)
     }
     else
     {
-        fprintf(tex, "{");
+        fprintf(tex, "(");
         tex_dump_type(tex, root->left_child);
-        fprintf(tex, "}^");
+        fprintf(tex, ")^");
     }
 
     if (root->right_child->type == NUM && is_zero(root->right_child->value.number - exp(1)))
@@ -411,10 +410,14 @@ void teach_me(FILE *tex, node_t *root, variable var)
     fprintf(tex, "\\\\...\\\\\\\\");
     fprintf(tex, "14. Найти производную функции y = f(x), если:\\\\");
     fprintf(tex, "y = ");
+    fprintf(tex, "$");
     op_latex_dump(tex, root);
+    fprintf(tex, "$");
     fprintf(tex, "\\\\");
     fprintf(tex, "Решение:\\\\\\\\");
+    fprintf(tex, "$");
     mathematical_analysis(tex, root, var);
+    fprintf(tex, "$");
 }
 
 void mathematical_analysis(FILE *tex, node_t *root, variable var)
@@ -437,17 +440,14 @@ void mathematical_analysis(FILE *tex, node_t *root, variable var)
 
 void op_latex_dump(FILE *tex, node_t *root)
 {
-    fprintf(tex, "$");
     if (root->left_child == NULL)
     {
         fprintf(tex, "%g\\\\", eval_equation(root, 1));
-        fprintf(tex, "$");
 
         return;
     }
 
     operations[root->value.op - 1].latex_f(tex, root);
-    fprintf(tex, "$");
 }
 
 void var_latex_dump(FILE *tex, node_t *root)
