@@ -1,1 +1,1 @@
-(sin(arctan(cos(tan(th(sh(x)))))))
+(sin(arctan(th(sh(x)))))

@@ -2,36 +2,36 @@
 #include "../h_files/colors.h"
 #include "../h_files/tree.h"
 
-const int MAX_OPERATION_NAME_LEN = 10;
+static const int MAX_OPERATION_NAME_LEN = 10;
 
 typedef struct operation
 {
     const char name[MAX_OPERATION_NAME_LEN];
     arithmetic_op op;
     void (*latex_f)(FILE *tex, node_t *root);
-
+    bool met_in_equation;
 } operation;
 
 static operation operations[] =
 {
-    {.name = "add"   , .op = ADD   , .latex_f = add_latex_dump   },
-    {.name = "sub"   , .op = SUB   , .latex_f = sub_latex_dump   },
-    {.name = "mul"   , .op = MUL   , .latex_f = mul_latex_dump   },
-    {.name = "div"   , .op = DIV   , .latex_f = div_latex_dump   },
-    {.name = "exp"   , .op = EXP   , .latex_f = exp_latex_dump   },
-    {.name = "log"   , .op = LOG   , .latex_f = log_latex_dump   },
-    {.name = "cos"   , .op = COS   , .latex_f = cos_latex_dump   },
-    {.name = "sin"   , .op = SIN   , .latex_f = sin_latex_dump   },
-    {.name = "tan"   , .op = TAN   , .latex_f = tan_latex_dump   },
-    {.name = "cot"   , .op = COT   , .latex_f = cot_latex_dump   },
-    {.name = "arcsin", .op = ARCSIN, .latex_f = arcsin_latex_dump},
-    {.name = "arccos", .op = ARCCOS, .latex_f = arccos_latex_dump},
-    {.name = "arctan", .op = ARCTAN, .latex_f = arctan_latex_dump},
-    {.name = "arccot", .op = ARCCOT, .latex_f = arccot_latex_dump},
-    {.name = "th"    , .op = TH    , .latex_f = th_latex_dump    },
-    {.name = "cth"   , .op = CTH   , .latex_f = cth_latex_dump   },
-    {.name = "sh"    , .op = SH    , .latex_f = sh_latex_dump    },
-    {.name = "ch"    , .op = CH    , .latex_f = ch_latex_dump    }
+    {.name = "add"   , .op = ADD   , .latex_f = add_latex_dump   , .met_in_equation = false},
+    {.name = "sub"   , .op = SUB   , .latex_f = sub_latex_dump   , .met_in_equation = false},
+    {.name = "mul"   , .op = MUL   , .latex_f = mul_latex_dump   , .met_in_equation = false},
+    {.name = "div"   , .op = DIV   , .latex_f = div_latex_dump   , .met_in_equation = false},
+    {.name = "exp"   , .op = EXP   , .latex_f = exp_latex_dump   , .met_in_equation = false},
+    {.name = "log"   , .op = LOG   , .latex_f = log_latex_dump   , .met_in_equation = false},
+    {.name = "cos"   , .op = COS   , .latex_f = cos_latex_dump   , .met_in_equation = false},
+    {.name = "sin"   , .op = SIN   , .latex_f = sin_latex_dump   , .met_in_equation = false},
+    {.name = "tan"   , .op = TAN   , .latex_f = tan_latex_dump   , .met_in_equation = false},
+    {.name = "cot"   , .op = COT   , .latex_f = cot_latex_dump   , .met_in_equation = false},
+    {.name = "arcsin", .op = ARCSIN, .latex_f = arcsin_latex_dump, .met_in_equation = false},
+    {.name = "arccos", .op = ARCCOS, .latex_f = arccos_latex_dump, .met_in_equation = false},
+    {.name = "arctan", .op = ARCTAN, .latex_f = arctan_latex_dump, .met_in_equation = false},
+    {.name = "arccot", .op = ARCCOT, .latex_f = arccot_latex_dump, .met_in_equation = false},
+    {.name = "th"    , .op = TH    , .latex_f = th_latex_dump    , .met_in_equation = false},
+    {.name = "cth"   , .op = CTH   , .latex_f = cth_latex_dump   , .met_in_equation = false},
+    {.name = "sh"    , .op = SH    , .latex_f = sh_latex_dump    , .met_in_equation = false},
+    {.name = "ch"    , .op = CH    , .latex_f = ch_latex_dump    , .met_in_equation = false}
 };
 
 static int pic_num = 0;
@@ -246,6 +246,7 @@ void sub_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "-");
     tex_dump_type(tex, root->right_child);
     fprintf(tex, ")");
+    operations[SUB - 1].met_in_equation = true;
 }
 
 void add_latex_dump(FILE *tex, node_t *root)
@@ -255,6 +256,7 @@ void add_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "+");
     tex_dump_type(tex, root->right_child);
     fprintf(tex, ")");
+    operations[ADD - 1].met_in_equation = true;
 }
 
 void mul_latex_dump(FILE *tex, node_t *root)
@@ -264,6 +266,7 @@ void mul_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\cdot");
     tex_dump_type(tex, root->right_child);
     fprintf(tex, "}");
+    operations[MUL - 1].met_in_equation = true;
 }
 
 void div_latex_dump(FILE *tex, node_t *root)
@@ -274,6 +277,7 @@ void div_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "}{");
     tex_dump_type(tex, root->right_child);
     fprintf(tex, "}");
+    operations[DIV - 1].met_in_equation = true;
 }
 
 void exp_latex_dump(FILE *tex, node_t *root)
@@ -299,6 +303,7 @@ void exp_latex_dump(FILE *tex, node_t *root)
         tex_dump_type(tex, root->right_child);
         fprintf(tex, "}");
     }
+    operations[EXP - 1].met_in_equation = true;
 }
 
 void cos_latex_dump(FILE *tex, node_t *root)
@@ -306,6 +311,7 @@ void cos_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\cos(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[COS - 1].met_in_equation = true;
 }
 
 void sin_latex_dump(FILE *tex, node_t *root)
@@ -313,6 +319,7 @@ void sin_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\sin(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[SIN - 1].met_in_equation = true;
 }
 
 void tan_latex_dump(FILE *tex, node_t *root)
@@ -320,6 +327,7 @@ void tan_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\tan(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[TAN - 1].met_in_equation = true;
 }
 
 void cot_latex_dump(FILE *tex, node_t *root)
@@ -327,6 +335,7 @@ void cot_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\cot(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[COT - 1].met_in_equation = true;
 }
 
 void arccos_latex_dump(FILE *tex, node_t *root)
@@ -334,6 +343,7 @@ void arccos_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\cos^{-1}(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[ARCCOS - 1].met_in_equation = true;
 }
 
 void arcsin_latex_dump(FILE *tex, node_t *root)
@@ -341,6 +351,7 @@ void arcsin_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\sin^{-1}(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[ARCSIN - 1].met_in_equation = true;
 }
 
 void arctan_latex_dump(FILE *tex, node_t *root)
@@ -348,6 +359,7 @@ void arctan_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\tan^{-1}(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[ARCTAN - 1].met_in_equation = true;
 }
 
 void arccot_latex_dump(FILE *tex, node_t *root)
@@ -355,6 +367,7 @@ void arccot_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\cot^{-1}(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[ARCCOT - 1].met_in_equation = true;
 }
 
 void ch_latex_dump(FILE *tex, node_t *root)
@@ -362,6 +375,7 @@ void ch_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\cosh(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[CH - 1].met_in_equation = true;
 }
 
 void sh_latex_dump(FILE *tex, node_t *root)
@@ -369,6 +383,7 @@ void sh_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\sinh(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[SH - 1].met_in_equation = true;
 }
 
 void th_latex_dump(FILE *tex, node_t *root)
@@ -376,6 +391,7 @@ void th_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\tanh(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[TH - 1].met_in_equation = true;
 }
 
 void cth_latex_dump(FILE *tex, node_t *root)
@@ -383,6 +399,7 @@ void cth_latex_dump(FILE *tex, node_t *root)
     fprintf(tex, "\\coth(");
     tex_dump_type(tex, root->left_child);
     fprintf(tex, ")");
+    operations[CTH - 1].met_in_equation = true;
 }
 
 void log_latex_dump(FILE *tex, node_t *root)
@@ -406,14 +423,19 @@ void log_latex_dump(FILE *tex, node_t *root)
 
 void teach_me(FILE *tex, node_t *root, variable var)
 {
-    fprintf(tex, "\\S13. Производная. Дифференциал функции.\\\\");
-    fprintf(tex, "\\\\...\\\\\\\\");
-    fprintf(tex, "14. Найти производную функции y = f(x), если:\\\\");
+    fprintf(tex, "\\textbf{\\S13. Производная. Дифференциал функции.}\\\\\\\\");
+    fprintf(tex, "\\emph{Правила нахождения производных элементарных функций:}\\\\\\\\");
+    fprintf(tex, "$");
+    print_rules(tex);
+    fprintf(tex, "$");
+    fprintf(tex, "\\\\\\\\");
+    fprintf(tex, "\\textsf{Задачи}\\\\");
+    fprintf(tex, "1. Найти производную функции y = f(x), если:\\\\");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
     op_latex_dump(tex, root);
     fprintf(tex, "$");
-    fprintf(tex, "\\\\");
+    fprintf(tex, "\\\\\\\\");
     fprintf(tex, "Решение:\\\\\\\\");
     fprintf(tex, "$");
     mathematical_analysis(tex, root, var);
@@ -459,4 +481,70 @@ void var_latex_dump(FILE *tex, node_t *root)
         case VAR_Z: fprintf(tex, "{%c}", 'z'); break;
         case UKV  : break;
     }
+}
+
+void constant_rule(FILE *tex)
+{
+    fprintf(tex, "c' = 0, c = const\\\\");
+}
+
+void powerful_rule(FILE *tex)
+{
+    fprintf(tex, "(x^{a})' = a x^{a - 1}\\\\");
+}
+
+void exponential_rule(FILE *tex)
+{
+    fprintf(tex, "(a^{x})' = a^{x} \\ln{a}\\\\");
+    fprintf(tex, "(e^{x})' = e^{x}\\\\");
+}
+
+void logarithmic_rule(FILE *tex)
+{
+    fprintf(tex, "(\\log_{a}{x})' = \\frac{1}{\\ln{a} x}\\\\");
+    fprintf(tex, "(\\ln{x})' = \\frac{1}{x}\\\\");
+}
+
+void trig_rule(FILE *tex)
+{
+    fprintf(tex, "(\\sin(x))' = \\cos(x)\\\\");
+    fprintf(tex, "(\\cos(x))' = -\\sin(x)\\\\");
+    fprintf(tex, "(\\tan(x))' = \\frac{1}{{(\\cos(x))^2}}\\\\");
+    fprintf(tex, "(\\cot(x))' = -\\frac{1}{{(\\sin(x))^2}}\\\\");
+}
+
+void arc_rule(FILE *tex)
+{
+    fprintf(tex, "(\\arcsin(x))' = \\frac{1}{\\sqrt(1 - x^2)}\\\\");
+    fprintf(tex, "(\\arccos(x))' = -\\frac{1}{\\sqrt(1 - x^2)}\\\\");
+    fprintf(tex, "(\\tan(x)^{-1})' = \\frac{1}{1 + x^2}\\\\");
+    fprintf(tex, "(\\cot(x)^{-1})' = -\\frac{1}{1 + x^2}\\\\");
+}
+
+void hyperbolic_rule(FILE *tex)
+{
+    fprintf(tex, "(\\sinh(x))' = \\cosh(x)\\\\");
+    fprintf(tex, "(\\cosh(x))' = \\sinh(x)\\\\");
+    fprintf(tex, "(\\tanh(x))' = \\frac{1}{{(\\cosh(x))^2}}\\\\");
+    fprintf(tex, "(\\coth(x))' = -\\frac{1}{{(\\sinh(x))^2}}\\\\");
+}
+
+void arithmetic_rule(FILE *tex)
+{
+    fprintf(tex, "(f(x) + g(x))' = f'(x) + g'(x)\\\\");
+    fprintf(tex, "(f(x) - g(x))' = f'(x) - g'(x)\\\\");
+    fprintf(tex, "(f(x) \\cdot g(x))' = f'(x) \\cdot g(x) + f(x) \\cdot g'(x)\\\\");
+    fprintf(tex, "(\\frac{f(x)}{g(x)})' = \\frac{f'(x) \\cdot g(x) - f(x) \\cdot g'(x)}{(g(x))^2}\\\\");
+}
+
+void print_rules(FILE *tex)
+{
+    arithmetic_rule(tex);
+    hyperbolic_rule(tex);
+    arc_rule(tex);
+    trig_rule(tex);
+    logarithmic_rule(tex);
+    exponential_rule(tex);
+    powerful_rule(tex);
+    constant_rule(tex);
 }

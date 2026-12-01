@@ -39,5 +39,14 @@ void cth_latex_dump(FILE *tex, node_t *root);
 void sh_latex_dump(FILE *tex, node_t *root);
 void mathematical_analysis(FILE *tex, node_t *root, variable var);
 void teach_me(FILE *tex, node_t *root, variable var);
+void constant_rule(FILE *tex);
+void powerful_rule(FILE *tex);
+void exponential_rule(FILE *tex);
+void logarithmic_rule(FILE *tex);
+void trig_rule(FILE *tex);
+void arc_rule(FILE *tex);
+void hyperbolic_rule(FILE *tex);
+void arithmetic_rule(FILE *tex);
+void print_rules(FILE *tex);
 
 #endif
