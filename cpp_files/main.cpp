@@ -7,7 +7,7 @@ int main(void)
 {
     FILE *tex = fopen("latex.tex", "w");
 
-    node_t * root = get_tree("x^x^$");
+    node_t * root = get_tree("cos(x)$");
     bool error = false;
 
     node_t *simplified_root = copy_node(root, NULL);
@@ -34,7 +34,7 @@ int main(void)
 
         return 0;
     }
-    //printf("%lg = f'(0)\n", eval_equation(first_div, 0));
+
     teach_me(tex, simplified_root, VAR_X);
     print_html(first_div, FNAME, PIC_NAME);
 

@@ -2,7 +2,19 @@ digraph {
 
 splines=line;
 node1 [color="BLACK", penwidth=1];
-node1 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "1"; ]
+node1 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "mul"; ]
+
+node1 -> node2 [color="BLACK", penwidth=1];
+node2 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "-1"; ]
+
+node1 -> node3 [color="BLACK", penwidth=1];
+node3 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "sin"; ]
+
+node3 -> node4 [color="BLACK", penwidth=1];
+node4 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "X"; ]
 
 }

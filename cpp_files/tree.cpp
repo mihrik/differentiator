@@ -372,3 +372,219 @@ bool node_is_number(node_t *node, double num)
 {
     return node->type == NUM && is_zero(node->value.number - num);
 }
+
+node_t * get_tree(const char *str)
+{
+    int idx = 0;
+    node_t * node = get_add_sub(str, &idx);
+    if (str[idx] != '$')
+        syntax_error(str, -1);
+
+    idx++;
+    return node;
+}
+
+node_t * get_log(const char *str, int *idx)
+{
+    node_t *left_child = get_fractions(str, idx);
+
+    if (str[*idx] != '(')
+        syntax_error(str, *idx);
+
+    node_t *right_child = get_fractions(str, idx);
+
+    return _LOG(left_child, right_child);
+}
+
+node_t * get_special_operation(const char *str, int *idx)
+{
+    arithmetic_op complex_op = get_complex_op(str + *idx);
+
+    switch (complex_op)
+    {
+        case LOG   : *idx += 3; return get_log(str, idx);
+        case COS   : *idx += 3; return _COS(get_fractions(str, idx));
+        case SIN   : *idx += 3; return _SIN(get_fractions(str, idx));
+        case TAN   : *idx += 3; return _TAN(get_fractions(str, idx));
+        case COT   : *idx += 3; return _COT(get_fractions(str, idx));
+        case ARCSIN: *idx += 6; return _ARCSIN(get_fractions(str, idx));
+        case ARCCOS: *idx += 6; return _ARCCOS(get_fractions(str, idx));
+        case ARCTAN: *idx += 6; return _ARCTAN(get_fractions(str, idx));
+        case ARCCOT: *idx += 6; return _ARCCOT(get_fractions(str, idx));
+        case CH    : *idx += 2; return _CH(get_fractions(str, idx));
+        case SH    : *idx += 2; return _SH(get_fractions(str, idx));
+        case TH    : *idx += 2; return _TH(get_fractions(str, idx));
+        case CTH   : *idx += 3; return _CTH(get_fractions(str, idx));
+        case LN    : *idx += 2; return _LN(get_fractions(str, idx));
+        default    : return NULL;
+    }
+}
+
+node_t * get_variable_rd(const char *str, int *idx)
+{
+    if (str[*idx] == 'x')
+    {
+        (*idx)++;
+        return _VAR(VAR_X);
+    }
+    if (str[*idx] == 'y')
+    {
+        (*idx)++;
+        return _VAR(VAR_Y);
+    }
+    if (str[*idx] == 'z')
+    {
+        (*idx)++;
+        return _VAR(VAR_Z);
+    }
+
+    return NULL;
+}
+
+node_t * get_num(const char *str, int *idx)
+{
+    double val = 0;
+    int begin_idx = *idx;
+
+    while ('0' <= str[*idx] && str[*idx] <= '9')
+    {
+        val = val * 10 + str[*idx] - '0';
+        (*idx)++;
+    }
+
+    if (begin_idx == *idx)
+        syntax_error(str, *idx);
+
+    if (str[*idx] == '.')
+    {
+        (*idx)++;
+        int exp = 0;
+        double tail = 0;
+        while ('0' <= str[*idx] && str[*idx] <= '9')
+        {
+            tail = tail * 10 + str[*idx] - '0';
+            (*idx)++;
+            exp++;
+        }
+        if (exp == 0)
+            syntax_error(str, *idx);
+
+        val = val + tail * pow(10, -exp);
+    }
+
+    return _NUM(val);
+}
+
+node_t * get_unary(const char *str, int *idx)
+{
+    int begin_idx = *idx;
+
+    node_t *node = get_special_operation(str, idx);
+    if (node != NULL)
+        return node;
+
+    node = get_variable_rd(str, idx);
+    if (node != NULL)
+        return node;
+
+    if (*idx == begin_idx)
+        syntax_error(str, *idx);
+
+    return get_num(str, idx);
+}
+
+node_t * get_add_sub(const char *str, int *idx)
+{
+    node_t * left_node = get_mul_div(str, idx);
+
+    while (str[*idx] == '+' || str[*idx] == '-')
+    {
+        int op = str[*idx];
+        (*idx)++;
+        node_t * right_node = get_mul_div(str, idx);
+        if (op == '+')
+            left_node = _ADD(left_node, right_node);
+        else
+            left_node = _SUB(left_node, right_node);
+    }
+
+    return left_node;
+}
+
+node_t * get_exp(const char *str, int *idx)
+{
+    node_t *left_node = get_fractions(str, idx);
+
+    while (str[*idx] == '^')
+    {
+        (*idx)++;
+        node_t * right_node = get_exp(str, idx);
+
+        left_node = _EXP(left_node, right_node);
+    }
+
+    return left_node;
+}
+
+node_t * get_mul_div(const char *str, int *idx)
+{
+    node_t * left_node = get_exp(str, idx);
+
+    while (str[*idx] == '*' || str[*idx] == '/')
+    {
+        int op = str[*idx];
+        (*idx)++;
+        node_t * right_node = get_exp(str, idx);
+        if (op == '*')
+            left_node = _MUL(left_node, right_node);
+        else
+            left_node = _DIV(left_node, right_node);
+    }
+
+    return left_node;
+}
+
+node_t * get_fractions(const char *str, int *idx)
+{
+    node_t * node = NULL;
+
+    if (str[*idx] == '(')
+    {
+        (*idx)++;
+        node = get_add_sub(str, idx);
+        if (str[*idx] != ')')
+            syntax_error(str, *idx);
+
+        (*idx)++;
+        return node;
+    }
+    else
+        return get_unary(str, idx);
+}
+[[noreturn]] void syntax_error(const char *str, int idx)
+{
+    int i = -1;
+
+    if (idx == -1)
+    {
+        PRINT_COLOR(RED_, "ABSENCE OF THE '$' sign in equation\n");
+    }
+    else
+    {
+        do
+        {
+            i++;
+
+            if (i == idx-1)
+            {
+                PRINT_COLOR(EXTRA_RED_, "%c", str[i]);
+            }
+            else
+            {
+                printf("%c", str[i]);
+            }
+        } while (str[i] != '$');
+    }
+
+    exit(0);
+}
