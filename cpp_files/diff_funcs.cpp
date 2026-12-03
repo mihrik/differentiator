@@ -28,6 +28,7 @@ double calculations (node_t *root, double x_meaning)
         case SH    : return sinh(eval_equation(root->left_child, x_meaning));
         case TH    : return tanh(eval_equation(root->left_child, x_meaning));
         case CTH   : return 1 / tanh(eval_equation(root->left_child, x_meaning));
+        case LN    :
         case UKS   : return 0;
     }
 
@@ -166,6 +167,7 @@ node_t * differentiate_op(const node_t *node, variable var)
         case CH    : return diff_ch(node, var);
         case TH    : return diff_th(node, var);
         case CTH   : return diff_cth(node, var);
+        case LN    : return NULL;
         case UKS   : return NULL;
     }
 
@@ -291,6 +293,10 @@ void simplify_div(node_t **node, int* changes)
     {
         SUBSTITUTE_TO_ONE_;
     }
+    if (node_is_number((*node)->right_child, 1))
+    {
+        SUBSTITUTE_TO_LEFT_;
+    }
 }
 
 void check_div(node_t **node, bool *error)
@@ -351,6 +357,8 @@ void simplify_log(node_t **node, int *changes)
     {
         SUBSTITUTE_TO_ZERO_;
     }
+    if (is_num((*node)->left_child) && is_num((*node)->right_child) && is_zero((*node)->value.number - (*node)->value.number))
+        SUBSTITUTE_TO_ONE_;
 }
 
 void check_log(node_t **node, bool *error)
@@ -415,6 +423,7 @@ void simplify_operation(node_t **node, int *changes, bool *error)
             simplify_log(node, changes); break;
         }
         case COS   :
+        case LN    :
         case SIN   :
         case TAN   :
         case ARCCOS:
@@ -526,6 +535,7 @@ void similar_ops(node_t **node, int *changes, bool *error)
         case SH    :
         case CH    :
         case CTH   :
+        case LN    :
         case LOG   : return;
         case UKS   : *error = true;
     }
@@ -544,4 +554,168 @@ void simplifier(node_t **root, bool *error)
         delete_similar(root, &changes, error);
         set_parent(*root);
     } while (changes != 0);
+}
+
+node_t * get_g(const char *str)
+{
+    int idx = 0;
+    node_t * node = get_e(str, &idx);
+    if (str[idx] != '$')
+        assert(0);
+
+    idx++;
+    return node;
+}
+
+node_t * get_log(const char *str, int *idx)
+{
+    node_t *left_child = get_p(str, idx);
+
+    if (str[*idx] != '(')
+        assert(0);
+
+    node_t *right_child = get_p(str, idx);
+
+    return _LOG(left_child, right_child);
+}
+
+node_t * get_n(const char *str, int *idx)
+{
+    double val = 0;
+    int begin_idx = *idx;
+    arithmetic_op complex_op = get_complex_op(str + *idx);
+
+    if (complex_op != UKS)
+    {
+        switch (complex_op)
+        {
+            case LOG   : *idx += 3; return get_log(str, idx);
+            case COS   : *idx += 3; return _COS(get_p(str, idx));
+            case SIN   : *idx += 3; return _SIN(get_p(str, idx));
+            case TAN   : *idx += 3; return _TAN(get_p(str, idx));
+            case COT   : *idx += 3; return _COT(get_p(str, idx));
+            case ARCSIN: *idx += 6; return _ARCSIN(get_p(str, idx));
+            case ARCCOS: *idx += 6; return _ARCCOS(get_p(str, idx));
+            case ARCTAN: *idx += 6; return _ARCTAN(get_p(str, idx));
+            case ARCCOT: *idx += 6; return _ARCCOT(get_p(str, idx));
+            case CH    : *idx += 2; return _CH(get_p(str, idx));
+            case SH    : *idx += 2; return _SH(get_p(str, idx));
+            case TH    : *idx += 2; return _TH(get_p(str, idx));
+            case CTH   : *idx += 3; return _CTH(get_p(str, idx));
+            case LN    : *idx += 2; return _LN(get_p(str, idx));
+            default: break;
+        }
+    }
+
+
+    if (str[*idx] == 'x')
+    {
+        (*idx)++;
+        return _VAR(VAR_X);
+    }
+    if (str[*idx] == 'y')
+    {
+        (*idx)++;
+        return _VAR(VAR_Y);
+    }
+    if (str[*idx] == 'z')
+    {
+        (*idx)++;
+        return _VAR(VAR_Z);
+    }
+
+    while ('0' <= str[*idx] && str[*idx] <= '9')
+    {
+        val = val * 10 + str[*idx] - '0';
+        (*idx)++;
+    }
+
+    if (begin_idx == *idx)
+        assert(1);
+
+    if (str[*idx] == '.')
+    {
+        (*idx)++;
+        int exp = 0;
+        double tail = 0;
+        while ('0' <= str[*idx] && str[*idx] <= '9')
+        {
+            tail = tail * 10 + str[*idx] - '0';
+            (*idx)++;
+            exp++;
+        }
+        if (exp == 0)
+            assert(1);
+
+        val = val + tail * pow(10, -exp);
+    }
+
+    return _NUM(val);
+}
+
+node_t * get_e(const char *str, int *idx)
+{
+    node_t * left_node = get_t(str, idx);
+
+    while (str[*idx] == '+' || str[*idx] == '-')
+    {
+        int op = str[*idx];
+        (*idx)++;
+        node_t * right_node = get_t(str, idx);
+        if (op == '+')
+            left_node = _ADD(left_node, right_node);
+        else
+            left_node = _SUB(left_node, right_node);
+    }
+
+    return left_node;
+}
+
+node_t * get_exp(const char *str, int *idx)
+{
+    node_t *left_node = get_p(str, idx);
+
+    while (str[*idx] == '^')
+    {
+        (*idx)++;
+        node_t * right_node = get_exp(str, idx);
+
+        left_node = _EXP(left_node, right_node);
+    }
+
+    return left_node;
+}
+
+node_t * get_t(const char *str, int *idx)
+{
+    node_t * left_node = get_exp(str, idx);
+
+    while (str[*idx] == '*' || str[*idx] == '/')
+    {
+        int op = str[*idx];
+        (*idx)++;
+        node_t * right_node = get_exp(str, idx);
+        if (op == '*')
+            left_node = _MUL(left_node, right_node);
+        else
+            left_node = _DIV(left_node, right_node);
+    }
+
+    return left_node;
+}
+
+node_t * get_p(const char *str, int *idx)
+{
+    node_t * node = NULL;
+
+    if (str[*idx] == '(')
+    {
+        (*idx)++;
+        node = get_e(str, idx);
+        assert(str[*idx] == ')');
+        (*idx)++;
+        return node;
+    }
+    else
+        return get_n(str, idx);
 }

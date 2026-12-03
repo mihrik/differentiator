@@ -45,18 +45,6 @@ bool is_arsign(int sign)
     return is_sign;
 }
 
-bool is_complex_op(char user_input[])
-{
-    bool is_op = (strcmp(user_input, "log") == 0) || (strcmp(user_input, "cos") == 0)
-        || (strcmp(user_input, "sin") == 0) || (strcmp(user_input, "tan") == 0)
-        || (strcmp(user_input, "cot") == 0) || (strcmp(user_input, "arcsin") == 0)
-        || (strcmp(user_input, "arccos") == 0) || (strcmp(user_input, "arctan") == 0)
-        || (strcmp(user_input, "arccot") == 0) || (strcmp(user_input, "ch") == 0)
-        || (strcmp(user_input, "sh") == 0) || (strcmp(user_input, "th") == 0)
-        || (strcmp(user_input, "cth") == 0);
-    return is_op;
-}
-
 arithmetic_op get_op(int op)
 {
     switch (op)
@@ -72,34 +60,36 @@ arithmetic_op get_op(int op)
     return UKS;
 }
 
-arithmetic_op get_complex_op(char user_input[])
+arithmetic_op get_complex_op(const char user_input[])
 {
-    if (strcmp(user_input, "log") == 0)
+    if (strncmp(user_input, "log(", 4) == 0)
         return LOG;
-    if (strcmp(user_input, "cos") == 0)
+    if (strncmp(user_input, "cos(", 4) == 0)
         return COS;
-    if (strcmp(user_input, "sin") == 0)
+    if (strncmp(user_input, "sin(", 4) == 0)
         return SIN;
-    if (strcmp(user_input, "tan") == 0)
+    if (strncmp(user_input, "tan(", 4) == 0)
         return TAN;
-    if (strcmp(user_input, "cot") == 0)
+    if (strncmp(user_input, "cot(", 4) == 0)
         return COT;
-    if (strcmp(user_input, "arccos") == 0)
+    if (strncmp(user_input, "arccos(", 7) == 0)
         return ARCCOS;
-    if (strcmp(user_input, "arcsin") == 0)
+    if (strncmp(user_input, "arcsin(", 7) == 0)
         return ARCSIN;
-    if (strcmp(user_input, "arctan") == 0)
+    if (strncmp(user_input, "arctan(", 7) == 0)
         return ARCTAN;
-    if (strcmp(user_input, "arccot") == 0)
+    if (strncmp(user_input, "arccot(", 7) == 0)
         return ARCCOT;
-    if (strcmp(user_input, "ch") == 0)
+    if (strncmp(user_input, "ch(", 3) == 0)
         return CH;
-    if (strcmp(user_input, "sh") == 0)
+    if (strncmp(user_input, "sh(", 3) == 0)
         return SH;
-    if (strcmp(user_input, "th") == 0)
+    if (strncmp(user_input, "th(", 3) == 0)
         return TH;
-    if (strcmp(user_input, "cth") == 0)
+    if (strncmp(user_input, "cth(", 4) == 0)
         return CTH;
+    if (strncmp(user_input, "ln(", 3) == 0)
+        return LN;
     return UKS;
 }
 
@@ -220,7 +210,8 @@ error_codes number_analysis(char user_input[], node_t *node)
 
 error_codes operation_analysis(char user_input[], node_t *node)
 {
-    if (is_arsign(user_input[0]) || is_complex_op(user_input))
+    arithmetic_op complex_op = get_complex_op(user_input);
+    if (is_arsign(user_input[0]) || complex_op != UKS)
     {
         if (user_input[1] == '\0')
         {
@@ -229,9 +220,9 @@ error_codes operation_analysis(char user_input[], node_t *node)
 
             return SUCCESSFUL_RETURN;
         }
-        else if (is_complex_op(user_input))
+        else if (complex_op != UKS)
         {
-            node->value.op = get_complex_op(user_input);
+            node->value.op = complex_op;
             node->type = OP;
 
             return SUCCESSFUL_RETURN;

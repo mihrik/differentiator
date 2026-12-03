@@ -5,9 +5,8 @@
 #include <stdio.h>
 
 bool is_arsign(int sign);
-bool is_complex_op(char user_input[]);
 arithmetic_op get_op(int op);
-arithmetic_op get_complex_op(char user_input[]);
+arithmetic_op get_complex_op(const char user_input[]);
 bool is_variable(int var);
 variable get_var(int var);
 node_t * node_ctor(double value, type_t type, node_t *left_child, node_t *right_child);

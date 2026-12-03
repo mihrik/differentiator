@@ -407,8 +407,7 @@ void log_latex_dump(FILE *tex, node_t *root)
     if (root->left_child->type == NUM && is_zero(root->left_child->value.number - exp(1)))
     {
         fprintf(tex, "\\ln(");
-        tex_dump_type(tex, root->right_child);
-        fprintf(tex, ")");
+
     }
     else
     {
@@ -416,6 +415,14 @@ void log_latex_dump(FILE *tex, node_t *root)
         fprintf(tex, "_{");
         tex_dump_type(tex, root->left_child);
         fprintf(tex, "}(");
+    }
+
+    if (root->right_child->type == NUM && is_zero(root->right_child->value.number - exp(1)))
+    {
+        fprintf(tex, "e)");
+    }
+    else
+    {
         tex_dump_type(tex, root->right_child);
         fprintf(tex, ")");
     }

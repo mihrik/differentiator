@@ -3,22 +3,42 @@ digraph {
 splines=line;
 node1 [color="BLACK", penwidth=1];
 node1 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sin"; ]
+  label = "cos"; ]
 
 node1 -> node2 [color="BLACK", penwidth=1];
 node2 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "arctan"; ]
+  label = "exp"; ]
 
 node2 -> node3 [color="BLACK", penwidth=1];
 node3 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "th"; ]
+  label = "log"; ]
 
 node3 -> node4 [color="BLACK", penwidth=1];
-node4 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sh"; ]
+node4 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2.71828"; ]
 
-node4 -> node5 [color="BLACK", penwidth=1];
-node5 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+node3 -> node5 [color="BLACK", penwidth=1];
+node5 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "add"; ]
+
+node5 -> node6 [color="BLACK", penwidth=1];
+node6 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "1"; ]
+
+node5 -> node7 [color="BLACK", penwidth=1];
+node7 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "log"; ]
+
+node7 -> node8 [color="BLACK", penwidth=1];
+node8 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2.71828"; ]
+
+node7 -> node9 [color="BLACK", penwidth=1];
+node9 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
   label = "X"; ]
+
+node2 -> node10 [color="BLACK", penwidth=1];
+node10 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2"; ]
 
 }

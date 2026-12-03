@@ -34,6 +34,7 @@ typedef enum arithmetic_op
     CTH    = 16,
     SH     = 17,
     CH     = 18,
+    LN     = 19,
     UKS = 666
 } arithmetic_op;
 

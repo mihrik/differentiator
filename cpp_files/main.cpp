@@ -5,19 +5,16 @@
 
 int main(void)
 {
-    FILE *fp = fopen("equation.txt", "r");
     FILE *tex = fopen("latex.tex", "w");
 
-    node_t *root = _NUM(0);
+    node_t * root = get_g("cos(ln(1+ln(x))^2)$");
     bool error = false;
 
-    read_equation(fp, root, NULL);
     node_t *simplified_root = copy_node(root, NULL);
     simplifier(&simplified_root, &error);
     if (error)
     {
         tree_dtor(root);
-        fclose(fp);
         fclose(tex);
         tree_dtor(simplified_root);
 
@@ -32,7 +29,6 @@ int main(void)
     {
         tree_dtor(first_div);
         tree_dtor(root);
-        fclose(fp);
         fclose(tex);
         tree_dtor(simplified_root);
 
@@ -46,7 +42,6 @@ int main(void)
     tree_dtor(first_div);
     tree_dtor(simplified_root);
 
-    fclose(fp);
     fclose(tex);
 
     return 0;

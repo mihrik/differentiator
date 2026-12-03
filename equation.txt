@@ -1,1 +1,0 @@
-(sin(arctan(th(sh(x)))))
