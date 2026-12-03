@@ -52,12 +52,16 @@ node_t * diff_ch(const node_t *node, variable var);
 node_t * diff_th(const node_t *node, variable var);
 node_t * diff_cth(const node_t *node, variable var);
 node_t * differentiate_op(const node_t *node, variable var);
-node_t * get_g(const char *str);
-node_t * get_n(const char *str, int *idx);
-node_t * get_e(const char *str, int *idx);
-node_t * get_t(const char *str, int *idx);
-node_t * get_p(const char *str, int *idx);
+node_t * get_tree(const char *str);
+node_t * get_unary(const char *str, int *idx);
+node_t * get_add_sub(const char *str, int *idx);
+node_t * get_mul_div(const char *str, int *idx);
+node_t * get_fractions(const char *str, int *idx);
 node_t * get_exp(const char *str, int *idx);
 node_t * get_log(const char *str, int *idx);
+node_t * get_special_operation(const char *str, int *idx);
+node_t * get_variable_rd(const char *str, int *idx);
+node_t * get_num(const char *str, int *idx);
+[[noreturn]] void syntax_error(const char *str, int idx);
 
 #endif

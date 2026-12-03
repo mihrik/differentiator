@@ -7,7 +7,7 @@ int main(void)
 {
     FILE *tex = fopen("latex.tex", "w");
 
-    node_t * root = get_g("cos(ln(1+ln(x))^2)$");
+    node_t * root = get_tree("x^x^$");
     bool error = false;
 
     node_t *simplified_root = copy_node(root, NULL);

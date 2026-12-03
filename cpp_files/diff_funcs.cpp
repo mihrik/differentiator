@@ -357,7 +357,7 @@ void simplify_log(node_t **node, int *changes)
     {
         SUBSTITUTE_TO_ZERO_;
     }
-    if (is_num((*node)->left_child) && is_num((*node)->right_child) && is_zero((*node)->value.number - (*node)->value.number))
+    if (is_num((*node)->left_child) && is_num((*node)->right_child) && is_zero((*node)->right_child->value.number - (*node)->left_child->value.number))
         SUBSTITUTE_TO_ONE_;
 }
 
@@ -556,12 +556,12 @@ void simplifier(node_t **root, bool *error)
     } while (changes != 0);
 }
 
-node_t * get_g(const char *str)
+node_t * get_tree(const char *str)
 {
     int idx = 0;
-    node_t * node = get_e(str, &idx);
+    node_t * node = get_add_sub(str, &idx);
     if (str[idx] != '$')
-        assert(0);
+        syntax_error(str, -1);
 
     idx++;
     return node;
@@ -569,45 +569,42 @@ node_t * get_g(const char *str)
 
 node_t * get_log(const char *str, int *idx)
 {
-    node_t *left_child = get_p(str, idx);
+    node_t *left_child = get_fractions(str, idx);
 
     if (str[*idx] != '(')
-        assert(0);
+        syntax_error(str, *idx);
 
-    node_t *right_child = get_p(str, idx);
+    node_t *right_child = get_fractions(str, idx);
 
     return _LOG(left_child, right_child);
 }
 
-node_t * get_n(const char *str, int *idx)
+node_t * get_special_operation(const char *str, int *idx)
 {
-    double val = 0;
-    int begin_idx = *idx;
     arithmetic_op complex_op = get_complex_op(str + *idx);
 
-    if (complex_op != UKS)
+    switch (complex_op)
     {
-        switch (complex_op)
-        {
-            case LOG   : *idx += 3; return get_log(str, idx);
-            case COS   : *idx += 3; return _COS(get_p(str, idx));
-            case SIN   : *idx += 3; return _SIN(get_p(str, idx));
-            case TAN   : *idx += 3; return _TAN(get_p(str, idx));
-            case COT   : *idx += 3; return _COT(get_p(str, idx));
-            case ARCSIN: *idx += 6; return _ARCSIN(get_p(str, idx));
-            case ARCCOS: *idx += 6; return _ARCCOS(get_p(str, idx));
-            case ARCTAN: *idx += 6; return _ARCTAN(get_p(str, idx));
-            case ARCCOT: *idx += 6; return _ARCCOT(get_p(str, idx));
-            case CH    : *idx += 2; return _CH(get_p(str, idx));
-            case SH    : *idx += 2; return _SH(get_p(str, idx));
-            case TH    : *idx += 2; return _TH(get_p(str, idx));
-            case CTH   : *idx += 3; return _CTH(get_p(str, idx));
-            case LN    : *idx += 2; return _LN(get_p(str, idx));
-            default: break;
-        }
+        case LOG   : *idx += 3; return get_log(str, idx);
+        case COS   : *idx += 3; return _COS(get_fractions(str, idx));
+        case SIN   : *idx += 3; return _SIN(get_fractions(str, idx));
+        case TAN   : *idx += 3; return _TAN(get_fractions(str, idx));
+        case COT   : *idx += 3; return _COT(get_fractions(str, idx));
+        case ARCSIN: *idx += 6; return _ARCSIN(get_fractions(str, idx));
+        case ARCCOS: *idx += 6; return _ARCCOS(get_fractions(str, idx));
+        case ARCTAN: *idx += 6; return _ARCTAN(get_fractions(str, idx));
+        case ARCCOT: *idx += 6; return _ARCCOT(get_fractions(str, idx));
+        case CH    : *idx += 2; return _CH(get_fractions(str, idx));
+        case SH    : *idx += 2; return _SH(get_fractions(str, idx));
+        case TH    : *idx += 2; return _TH(get_fractions(str, idx));
+        case CTH   : *idx += 3; return _CTH(get_fractions(str, idx));
+        case LN    : *idx += 2; return _LN(get_fractions(str, idx));
+        default    : return NULL;
     }
+}
 
-
+node_t * get_variable_rd(const char *str, int *idx)
+{
     if (str[*idx] == 'x')
     {
         (*idx)++;
@@ -624,6 +621,14 @@ node_t * get_n(const char *str, int *idx)
         return _VAR(VAR_Z);
     }
 
+    return NULL;
+}
+
+node_t * get_num(const char *str, int *idx)
+{
+    double val = 0;
+    int begin_idx = *idx;
+
     while ('0' <= str[*idx] && str[*idx] <= '9')
     {
         val = val * 10 + str[*idx] - '0';
@@ -631,7 +636,7 @@ node_t * get_n(const char *str, int *idx)
     }
 
     if (begin_idx == *idx)
-        assert(1);
+        syntax_error(str, *idx);
 
     if (str[*idx] == '.')
     {
@@ -645,7 +650,7 @@ node_t * get_n(const char *str, int *idx)
             exp++;
         }
         if (exp == 0)
-            assert(1);
+            syntax_error(str, *idx);
 
         val = val + tail * pow(10, -exp);
     }
@@ -653,15 +658,33 @@ node_t * get_n(const char *str, int *idx)
     return _NUM(val);
 }
 
-node_t * get_e(const char *str, int *idx)
+node_t * get_unary(const char *str, int *idx)
 {
-    node_t * left_node = get_t(str, idx);
+    int begin_idx = *idx;
+
+    node_t *node = get_special_operation(str, idx);
+    if (node != NULL)
+        return node;
+
+    node = get_variable_rd(str, idx);
+    if (node != NULL)
+        return node;
+
+    if (*idx == begin_idx)
+        syntax_error(str, *idx);
+
+    return get_num(str, idx);
+}
+
+node_t * get_add_sub(const char *str, int *idx)
+{
+    node_t * left_node = get_mul_div(str, idx);
 
     while (str[*idx] == '+' || str[*idx] == '-')
     {
         int op = str[*idx];
         (*idx)++;
-        node_t * right_node = get_t(str, idx);
+        node_t * right_node = get_mul_div(str, idx);
         if (op == '+')
             left_node = _ADD(left_node, right_node);
         else
@@ -673,7 +696,7 @@ node_t * get_e(const char *str, int *idx)
 
 node_t * get_exp(const char *str, int *idx)
 {
-    node_t *left_node = get_p(str, idx);
+    node_t *left_node = get_fractions(str, idx);
 
     while (str[*idx] == '^')
     {
@@ -686,7 +709,7 @@ node_t * get_exp(const char *str, int *idx)
     return left_node;
 }
 
-node_t * get_t(const char *str, int *idx)
+node_t * get_mul_div(const char *str, int *idx)
 {
     node_t * left_node = get_exp(str, idx);
 
@@ -704,18 +727,25 @@ node_t * get_t(const char *str, int *idx)
     return left_node;
 }
 
-node_t * get_p(const char *str, int *idx)
+node_t * get_fractions(const char *str, int *idx)
 {
     node_t * node = NULL;
 
     if (str[*idx] == '(')
     {
         (*idx)++;
-        node = get_e(str, idx);
+        node = get_add_sub(str, idx);
         assert(str[*idx] == ')');
         (*idx)++;
         return node;
     }
     else
-        return get_n(str, idx);
+        return get_unary(str, idx);
+}
+[[noreturn]] void syntax_error(const char *str, int idx)
+{
+    const char *ptr = str;
+    while (*
+    getchar();
+    assert(0);
 }
