@@ -63,5 +63,8 @@ node_t * get_special_operation(const char *str, int *idx);
 node_t * get_variable_rd(const char *str, int *idx);
 node_t * get_num(const char *str, int *idx);
 [[noreturn]] void syntax_error(const char *str, int idx);
+node_t * get_tangent_line(node_t *root, double var_value);
+int factorial(int n);
+node_t * taylor_series(node_t *root, double x0, int n);
 
 #endif

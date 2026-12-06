@@ -373,6 +373,10 @@ bool node_is_number(node_t *node, double num)
     return node->type == NUM && is_zero(node->value.number - num);
 }
 
+//--------------------------------------------------------------------------------------------------
+//                                 RECURSIVE DESCENT
+//----------------------------------------------------------------------------------------------------
+
 node_t * get_tree(const char *str)
 {
     int idx = 0;
@@ -477,8 +481,6 @@ node_t * get_num(const char *str, int *idx)
 
 node_t * get_unary(const char *str, int *idx)
 {
-    int begin_idx = *idx;
-
     node_t *node = get_special_operation(str, idx);
     if (node != NULL)
         return node;
@@ -486,9 +488,6 @@ node_t * get_unary(const char *str, int *idx)
     node = get_variable_rd(str, idx);
     if (node != NULL)
         return node;
-
-    if (*idx == begin_idx)
-        syntax_error(str, *idx);
 
     return get_num(str, idx);
 }
@@ -585,6 +584,6 @@ node_t * get_fractions(const char *str, int *idx)
             }
         } while (str[i] != '$');
     }
-
+    putchar('\n');
     exit(0);
 }

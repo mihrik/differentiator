@@ -5,9 +5,10 @@
 
 int main(void)
 {
-    FILE *tex = fopen("latex.tex", "w");
+    FILE *tex = fopen(LATEX_NAME, "w");
+    FILE *gnu = fopen(GNU_NAME, "w");
 
-    node_t * root = get_tree("cos(x)$");
+    node_t * root = get_tree("x*cos(x)$");
     bool error = false;
 
     node_t *simplified_root = copy_node(root, NULL);
@@ -35,14 +36,14 @@ int main(void)
         return 0;
     }
 
+    draw_graph(simplified_root, gnu);
     teach_me(tex, simplified_root, VAR_X);
+    system("pdflatex -file-line-error -halt-on-error latex.tex");
     print_html(first_div, FNAME, PIC_NAME);
 
     tree_dtor(root);
     tree_dtor(first_div);
     tree_dtor(simplified_root);
-
-    fclose(tex);
 
     return 0;
 }

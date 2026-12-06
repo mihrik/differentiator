@@ -428,25 +428,102 @@ void log_latex_dump(FILE *tex, node_t *root)
     }
 }
 
-void teach_me(FILE *tex, node_t *root, variable var)
+void print_instructions(FILE *tex)
 {
-    fprintf(tex, "\\textbf{\\S13. Производная. Дифференциал функции.}\\\\\\\\");
-    fprintf(tex, "\\emph{Правила нахождения производных элементарных функций:}\\\\\\\\");
-    fprintf(tex, "$");
-    print_rules(tex);
-    fprintf(tex, "$");
-    fprintf(tex, "\\\\\\\\");
-    fprintf(tex, "\\textsf{Задачи}\\\\");
-    fprintf(tex, "1. Найти производную функции y = f(x), если:\\\\");
+    fprintf(tex, "\\documentclass{article}\n");
+    fprintf(tex, "\\usepackage[utf8]{inputenc}\n");
+    fprintf(tex, "\\usepackage[english,russian]{babel}\n");
+    fprintf(tex, "\\usepackage{graphicx}\n");
+    fprintf(tex, "\\begin{document}\n");
+}
+
+void first_question(FILE *tex, node_t *root, variable var)
+{
+    bool error = false;
+    fprintf(tex, "1. Найти производную функции y = f(x), если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
     op_latex_dump(tex, root);
+    fprintf(tex, "$\\\\\n");
+    node_t *firder = find_derivative(root, &error, VAR_X);
+    fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
-    fprintf(tex, "\\\\\\\\");
-    fprintf(tex, "Решение:\\\\\\\\");
+    op_latex_dump(tex, firder);
+    tree_dtor(firder);
+    fprintf(tex, "$");
+    fprintf(tex, "\\\\\n");
+    fprintf(tex, "\\textsf{Решение}:\\\\\n");
     fprintf(tex, "$");
     mathematical_analysis(tex, root, var);
+    fprintf(tex, "$\\\\\\\\\n");
+}
+
+void second_question(FILE *tex, node_t *root)
+{
+    fprintf(tex, "2. Найти уравнение касательной прямой функции $y = f(x)$ в точке $x_0$, если:\\\\\n");
+    fprintf(tex, "y = ");
     fprintf(tex, "$");
+    op_latex_dump(tex, root);
+    fprintf(tex, ", x_0 = %lg", SPECIAL_SAMPLE);
+    fprintf(tex, "$\\\\\\\\");
+    fprintf(tex, "\\textsf{Ответ}:\\\\\n");
+    node_t *tangent_line = get_tangent_line(root, SPECIAL_SAMPLE);
+    fprintf(tex, "y = ");
+    fprintf(tex, "$");
+    op_latex_dump(tex, tangent_line);
+    tree_dtor(tangent_line);
+    fprintf(tex, "$\\\\\n");
+    fprintf(tex, "\\textsf{Решение}:\\\\\n");
+    fprintf(tex, "\\textbf{Очевидно.}\\\\\\\\\n");
+}
+
+void third_question(FILE *tex, node_t *root)
+{
+    fprintf(tex, "3. Разложить функцию y = f(x) по формуле Тейлора до $о(x-x_0)^n$, если:\\\\\n");
+    fprintf(tex, "y = ");
+    fprintf(tex, "$");
+    node_t *taylor = taylor_series(root, SPECIAL_SAMPLE, TAYLOR_LIMIT);
+    op_latex_dump(tex, root);
+    fprintf(tex, "$\\\\\n");
+    fprintf(tex, "\\textsf{Ответ}:\\\\\n");
+    fprintf(tex, "$");
+    op_latex_dump(tex, taylor);
+    fprintf(tex, " + o((x-%lg)^%d)\\\\", SPECIAL_SAMPLE, TAYLOR_LIMIT);
+    fprintf(tex, "$");
+    fprintf(tex, "\\\\\n");
+    fprintf(tex, "\\textsf{Решение}:\\\\\n");
+    fprintf(tex, "Внимательный читатель сможет запросто подставить нужные значения в формулу общего вида:\\\\");
+    fprintf(tex, "$");
+    fprintf(tex, "\\sum_{k=0}^{n} \\frac{f^{(k)}(x_0)}{k!} (x-x_0)^k + o((x-x_0)^n), \\quad x \\to x_0\\\\");
+    fprintf(tex, "$");
+    tree_dtor(taylor);
+}
+
+void include_graphic_latex(FILE *tex)
+{
+    system("gnuplot -e \"set terminal pngcairo size 1200,800; set output 'graph.png'\" GNU.gp");
+    fprintf(tex, "\\begin{figure}[htbp]\n");
+    fprintf(tex, "\\centering\n");
+    fprintf(tex, "\\includegraphics[width=\\linewidth]{graph.png}\n");
+    fprintf(tex, "\\end{figure}\n");
+}
+
+void teach_me(FILE *tex, node_t *root, variable var)
+{
+    print_instructions(tex);
+    fprintf(tex, "\\textbf{\\S13. Производная. Дифференциал функции.}\\\\\\\\\n");
+    fprintf(tex, "\\emph{Правила нахождения производных элементарных функций:}\\\\\n");
+    fprintf(tex, "$");
+    print_rules(tex);
+    fprintf(tex, "$");
+    fprintf(tex, "\n");
+    fprintf(tex, "\\textsf{Задачи}\\\\\n");
+    first_question(tex, root, var);
+    second_question(tex, root);
+    third_question(tex, root);
+    include_graphic_latex(tex);
+    fprintf(tex, "\\end{document}\n");
+    fclose(tex);
 }
 
 void mathematical_analysis(FILE *tex, node_t *root, variable var)
@@ -471,7 +548,12 @@ void op_latex_dump(FILE *tex, node_t *root)
 {
     if (root->left_child == NULL)
     {
-        fprintf(tex, "%g\\\\", eval_equation(root, 1));
+        switch (root->type)
+        {
+            case NUM: fprintf(tex, "%lg", root->value.number); break;
+            case VAR: fprintf(tex, "x"); break;
+            case OP: break;
+        }
 
         return;
     }
@@ -554,4 +636,233 @@ void print_rules(FILE *tex)
     exponential_rule(tex);
     powerful_rule(tex);
     constant_rule(tex);
+}
+
+void draw_graph(node_t *node, FILE *gnu)
+{
+    node_t *tangent_line = get_tangent_line(node, SPECIAL_SAMPLE);
+    node_t *taylor = taylor_series(node, SPECIAL_SAMPLE, TAYLOR_LIMIT);
+    fprintf(gnu, "set xrange [%lg:%lg]\n", SPECIAL_SAMPLE - DELTA, SPECIAL_SAMPLE + DELTA);
+    fprintf(gnu, "set yrange [%lg:%lg]\n", eval_equation(tangent_line, SPECIAL_SAMPLE) - DELTA, eval_equation(tangent_line, SPECIAL_SAMPLE) + DELTA);
+    fprintf(gnu, "set samples 2000\n");
+    fputs("plot ", gnu);
+    gnu_graphics(node, gnu);
+    putc(',', gnu);
+    gnu_graphics(tangent_line, gnu);
+    putc(',', gnu);
+    gnu_graphics(taylor, gnu);
+    putc('\n', gnu);
+    tree_dtor(tangent_line);
+    tree_dtor(taylor);
+    fclose(gnu);
+}
+
+void gnu_graphics(node_t *node, FILE *gnu)
+{
+    switch (node->type)
+    {
+        case NUM: fprintf(gnu, "%lg", node->value.number); break;
+        case VAR:
+        {
+            switch (node->value.var)
+            {
+                case VAR_X: fprintf(gnu, "%c", 'x'); break;
+                case VAR_Y: fprintf(gnu, "%c", 'y'); break;
+                case VAR_Z: fprintf(gnu, "%c", 'z'); break;
+                case UKV  : return;
+            }
+
+            break;
+        }
+        case OP:
+        {
+            switch (node->value.op)
+            {
+                case ADD:
+                {
+                    putc('(', gnu);
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc('+', gnu);
+                    putc('(', gnu);
+                    gnu_graphics(node->right_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case SUB:
+                {
+                    putc('(', gnu);
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc('-', gnu);
+                    putc('(', gnu);
+                    gnu_graphics(node->right_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case MUL:
+                {
+                    putc('(', gnu);
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc('*', gnu);
+                    putc('(', gnu);
+                    gnu_graphics(node->right_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case DIV:
+                {
+                    putc('(', gnu);
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc('/', gnu);
+                    putc('(', gnu);
+                    gnu_graphics(node->right_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case EXP:
+                {
+                    putc('(', gnu);
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    fprintf(gnu, "**");
+                    putc('(', gnu);
+                    gnu_graphics(node->right_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case LOG:
+                {
+                    fprintf(gnu, "(log(");
+                    gnu_graphics(node->right_child, gnu);
+                    putc(')', gnu);
+                    fprintf(gnu, "/");
+                    fprintf(gnu, "log(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case COS:
+                {
+                    fprintf(gnu, "cos(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case SIN:
+                {
+                    fprintf(gnu, "sin(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case TAN:
+                {
+                    fprintf(gnu, "tan(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case COT:
+                {
+                    fprintf(gnu, "(1/");
+                    fprintf(gnu, "tan(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case ARCSIN:
+                {
+                    fprintf(gnu, "asin(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case ARCCOS:
+                {
+                    fprintf(gnu, "acos(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case ARCTAN:
+                {
+                    fprintf(gnu, "atan(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case ARCCOT:
+                {
+                    fprintf(gnu, "(%lf-", M_PI / 2);
+                    fprintf(gnu, "atan(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case SH:
+                {
+                    fprintf(gnu, "sinh(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case CH:
+                {
+                    fprintf(gnu, "cosh(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case TH:
+                {
+                    fprintf(gnu, "tanh(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case CTH:
+                {
+                    fprintf(gnu, "(1/");
+                    fprintf(gnu, "tanh(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case LN:
+                {
+                    fprintf(gnu, "ln(");
+                    gnu_graphics(node->left_child, gnu);
+                    putc(')', gnu);
+
+                    break;
+                }
+                case UKS: return;
+            }
+        }
+    }
 }

@@ -1,1 +1,30 @@
-\textbf{\S13. Производная. Дифференциал функции.}\\\\\emph{Правила нахождения производных элементарных функций:}\\\\$(f(x) + g(x))' = f'(x) + g'(x)\\(f(x) - g(x))' = f'(x) - g'(x)\\(f(x) \cdot g(x))' = f'(x) \cdot g(x) + f(x) \cdot g'(x)\\(\frac{f(x)}{g(x)})' = \frac{f'(x) \cdot g(x) - f(x) \cdot g'(x)}{(g(x))^2}\\(\sinh(x))' = \cosh(x)\\(\cosh(x))' = \sinh(x)\\(\tanh(x))' = \frac{1}{{(\cosh(x))^2}}\\(\coth(x))' = -\frac{1}{{(\sinh(x))^2}}\\(\arcsin(x))' = \frac{1}{\sqrt(1 - x^2)}\\(\arccos(x))' = -\frac{1}{\sqrt(1 - x^2)}\\(\tan(x)^{-1})' = \frac{1}{1 + x^2}\\(\cot(x)^{-1})' = -\frac{1}{1 + x^2}\\(\sin(x))' = \cos(x)\\(\cos(x))' = -\sin(x)\\(\tan(x))' = \frac{1}{{(\cos(x))^2}}\\(\cot(x))' = -\frac{1}{{(\sin(x))^2}}\\(\log_{a}{x})' = \frac{1}{\ln{a} x}\\(\ln{x})' = \frac{1}{x}\\(a^{x})' = a^{x} \ln{a}\\(e^{x})' = e^{x}\\(x^{a})' = a x^{a - 1}\\c' = 0, c = const\\$\\\\\textsf{Задачи}\\1. Найти производную функции y = f(x), если:\\y = $\cos({x})$\\\\Решение:\\\\$1) (\cos({x}))' = {(-1)\cdot\sin({x})}\\$
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage[english,russian]{babel}
+\usepackage{graphicx}
+\begin{document}
+\textbf{\S13. Производная. Дифференциал функции.}\\\\
+\emph{Правила нахождения производных элементарных функций:}\\
+$(f(x) + g(x))' = f'(x) + g'(x)\\(f(x) - g(x))' = f'(x) - g'(x)\\(f(x) \cdot g(x))' = f'(x) \cdot g(x) + f(x) \cdot g'(x)\\(\frac{f(x)}{g(x)})' = \frac{f'(x) \cdot g(x) - f(x) \cdot g'(x)}{(g(x))^2}\\(\sinh(x))' = \cosh(x)\\(\cosh(x))' = \sinh(x)\\(\tanh(x))' = \frac{1}{{(\cosh(x))^2}}\\(\coth(x))' = -\frac{1}{{(\sinh(x))^2}}\\(\arcsin(x))' = \frac{1}{\sqrt(1 - x^2)}\\(\arccos(x))' = -\frac{1}{\sqrt(1 - x^2)}\\(\tan(x)^{-1})' = \frac{1}{1 + x^2}\\(\cot(x)^{-1})' = -\frac{1}{1 + x^2}\\(\sin(x))' = \cos(x)\\(\cos(x))' = -\sin(x)\\(\tan(x))' = \frac{1}{{(\cos(x))^2}}\\(\cot(x))' = -\frac{1}{{(\sin(x))^2}}\\(\log_{a}{x})' = \frac{1}{\ln{a} x}\\(\ln{x})' = \frac{1}{x}\\(a^{x})' = a^{x} \ln{a}\\(e^{x})' = e^{x}\\(x^{a})' = a x^{a - 1}\\c' = 0, c = const\\$
+\textsf{Задачи}\\
+1. Найти производную функции y = f(x), если:\\
+y = ${{x}\cdot\cos({x})}$\\
+\textsf{Ответ}:\\
+$(\cos({x})+{{x}\cdot{(-1)\cdot\sin({x})}})$\\
+\textsf{Решение}:\\
+$1) ({{x}\cdot\cos({x})})' = (\cos({x})+{{x}\cdot{(-1)\cdot\sin({x})}})\\2) (\cos({x}))' = {(-1)\cdot\sin({x})}\\$\\\\
+2. Найти уравнение касательной прямой функции $y = f(x)$ в точке $x_0$, если:\\
+y = ${{x}\cdot\cos({x})}, x_0 = 0$\\\\\textsf{Ответ}:\\
+y = $x$\\
+\textsf{Решение}:\\
+\textbf{Очевидно.}\\\\
+3. Разложить функцию y = f(x) по формуле Тейлора до $о(x-x_0)^n$, если:\\
+y = ${{x}\cdot\cos({x})}$\\
+\textsf{Ответ}:\\
+$({x}+{(-0.5)\cdot({x})^{{3}}}) + o((x-0)^4)\\$\\
+\textsf{Решение}:\\
+Внимательный читатель сможет запросто подставить нужные значения в формулу общего вида:\\$\sum_{k=0}^{n} \frac{f^{(k)}(x_0)}{k!} (x-x_0)^k + o((x-x_0)^n), \quad x \to x_0\\$\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{graph.png}
+\end{figure}
+\end{document}

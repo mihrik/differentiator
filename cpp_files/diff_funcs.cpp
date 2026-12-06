@@ -1,11 +1,12 @@
 #include "../h_files/diff.h"
 #include "../h_files/dsl.h"
 #include "../h_files/tree.h"
+#include "../h_files/dump.h"
 
 #define RETURN_EVAL_NODE_(sign) {\
     return eval_equation(root->left_child, x_meaning) sign eval_equation(root->right_child, x_meaning);\
 }
-
+// TODO graphic, kasatelnaya, taylor, *substitutions
 double calculations (node_t *root, double x_meaning)
 {
     switch (root->value.op)
@@ -282,7 +283,6 @@ void simplify_mul(node_t **node, int *changes)
     }
 }
 
-
 void simplify_div(node_t **node, int* changes)
 {
     if (node_is_number((*node)->left_child, 0))
@@ -554,4 +554,51 @@ void simplifier(node_t **root, bool *error)
         delete_similar(root, &changes, error);
         set_parent(*root);
     } while (changes != 0);
+}
+
+node_t * get_tangent_line(node_t *root, double var_value)
+{
+    bool error = false;
+    node_t *derivative = find_derivative(root, &error, VAR_X);
+
+    node_t *tangent_line = _ADD(_NUM(eval_equation(root, var_value)), _MUL(_NUM(eval_equation(derivative, var_value)), _SUB(_VAR(VAR_X), _NUM(var_value))));
+    tree_dtor(derivative);
+    simplifier(&tangent_line, &error);
+    return tangent_line;
+}
+
+int factorial(int n)
+{
+    if (n > 1)
+    {
+        return n * factorial(n-1);
+    }
+
+    return 1;
+}
+
+node_t * taylor_series(node_t *root, double x0, int n)
+{
+    node_t *taylor = _NUM(eval_equation(root, SPECIAL_SAMPLE));
+    bool error = false;
+    node_t *derivative = find_derivative(root, &error, VAR_X);
+    node_t *tmp = derivative;
+
+    for (size_t i = 1; i <= (size_t)n; i++)
+    {
+        if (i > 1)
+        {
+            derivative = find_derivative(derivative, &error, VAR_X);
+            tree_dtor(tmp);
+            tmp = derivative;
+        }
+
+
+        taylor = _ADD(taylor, _MUL(_DIV(_NUM(eval_equation(derivative, SPECIAL_SAMPLE)), _NUM(factorial((int)i))), _EXP(_SUB(_VAR(VAR_X), _NUM(x0)), _NUM((double)i))));
+    }
+
+    simplifier(&taylor, &error);
+    tree_dtor(derivative);
+
+    return taylor;
 }

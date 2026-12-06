@@ -4,9 +4,14 @@
 
 const char * const PIC_NAME = "MEOW";
 const char * const FNAME = "LOGFILE.html";
+const char * const GNU_NAME = "GNU.gp";
+const char * const LATEX_NAME = "latex.tex";
 const int MAX_FILE_NAME_LEN = 40;
 const int MAX_COMMAND_NAME_LEN = 120;
 const int MAX_OUTPUT_LEN = 500;
+const int DELTA = 4;
+const double SPECIAL_SAMPLE = 0;
+const int TAYLOR_LIMIT = 4;
 
 error_codes prepare_png(node_t *root, const char fname[]);
 error_codes print_html(node_t *root, const char fname[], const char pic_name[]);
@@ -48,5 +53,12 @@ void arc_rule(FILE *tex);
 void hyperbolic_rule(FILE *tex);
 void arithmetic_rule(FILE *tex);
 void print_rules(FILE *tex);
+void gnu_graphics(node_t *node, FILE *gnu);
+void draw_graph(node_t *node, FILE *gnu);
+void print_instructions(FILE *tex);
+void first_question(FILE *tex, node_t *root, variable var);
+void second_question(FILE *tex, node_t *root);
+void third_question(FILE *tex, node_t *root);
+void include_graphic_latex(FILE *tex);
 
 #endif
