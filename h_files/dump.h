@@ -13,7 +13,7 @@ const int DELTA = 10;
 const double SPECIAL_SAMPLE = 5;
 const int TAYLOR_LIMIT = 4;
 const int ENG_ALPHABET_POWER = 26;
-const int SUBSTITUTION_REASON = 8;
+const int SUBSTITUTION_REASON = 12;
 
 error_codes prepare_png(node_t *root, const char fname[]);
 error_codes print_html(node_t *root, const char fname[], const char pic_name[]);
@@ -44,7 +44,7 @@ void ch_latex_dump(FILE *tex, node_t *root);
 void th_latex_dump(FILE *tex, node_t *root);
 void cth_latex_dump(FILE *tex, node_t *root);
 void sh_latex_dump(FILE *tex, node_t *root);
-void mathematical_analysis(FILE *tex, node_t *root, variable var, int iteration);
+void mathematical_analysis(FILE *tex, node_t *root, variable var);
 void teach_me(FILE *tex, node_t *root, variable var);
 void constant_rule(FILE *tex);
 void powerful_rule(FILE *tex);

@@ -8,7 +8,7 @@ int main(void)
     FILE *tex = fopen(LATEX_NAME, "w");
     FILE *gnu = fopen(GNU_NAME, "w");
 
-    node_t * root = get_tree("((x^3-x^2)/(x-2))^0.5$");
+    node_t * root = get_tree("(((x^3-x^2)/(x-2))^0.5)*(x^2-7*x+6)$");
     bool error = false;
 
     node_t *simplified_root = copy_node(root, NULL);

@@ -223,7 +223,7 @@ void tex_dump_type(FILE *tex, node_t *root, bool allow_sub)
         if (idx >= 0)
         {
             substitutions[idx] = _CN;
-            fprintf(tex, "%c", 'A' + idx);
+            fprintf(tex, "{%c}", 'A' + idx);
             return;
         }
     }
@@ -470,7 +470,7 @@ void first_question(FILE *tex, node_t *root, variable var)
     fprintf(tex, "\\\\\n");
     fprintf(tex, "\\textsf{Решение}:\\\\\n");
     fprintf(tex, "$");
-    mathematical_analysis(tex, root, var, 0);
+    mathematical_analysis(tex, root, var);
     fprintf(tex, "$\\\\\\\\\n");
     latex_dump_substitutions(tex);
 }
@@ -545,7 +545,7 @@ void teach_me(FILE *tex, node_t *root, variable var)
     fclose(tex);
 }
 
-void mathematical_analysis(FILE *tex, node_t *root, variable var, int iteration)
+void mathematical_analysis(FILE *tex, node_t *root, variable var)
 {
     if (root == NULL || root->type == NUM || root->type == VAR)
         return;
@@ -553,16 +553,14 @@ void mathematical_analysis(FILE *tex, node_t *root, variable var, int iteration)
     bool err = false;
     node_t *derivative = find_derivative(root, &err, var);
 
-    if (iteration != 0)
-    {
-        fprintf(tex, "%d) (", operation_num++);
-        tex_dump_type(tex, root, true);
-        fprintf(tex, ")' = ");
-        tex_dump_type(tex, derivative, true);
-        fprintf(tex, "\\\\");
-    }
-    mathematical_analysis(tex, root->left_child, var, iteration++);
-    mathematical_analysis(tex, root->right_child, var, iteration++);
+    fprintf(tex, "%d) (", operation_num++);
+    tex_dump_type(tex, root, false);
+    fprintf(tex, ")' = ");
+    tex_dump_type(tex, derivative, false);
+    fprintf(tex, "\\\\");
+
+    mathematical_analysis(tex, root->left_child, var);
+    mathematical_analysis(tex, root->right_child, var);
     tree_dtor(derivative);
 }
 
@@ -900,10 +898,10 @@ void latex_dump_substitutions(FILE *tex)
     {
         if (substitutions[i] != NULL)
         {
-            fprintf(tex, "$%c = ", 'A' + (int)i);
+            fprintf(tex, "${%c} = ", 'A' + (int)i);
             op_latex_dump(tex, substitutions[i]);
             fprintf(tex, "$\\\\\n");
-            free(substitutions[i]);
+            tree_dtor(substitutions[i]);
             substitutions[i] = NULL;
         }
     }
