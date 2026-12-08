@@ -9,8 +9,8 @@ const char * const LATEX_NAME = "latex.tex";
 const int MAX_FILE_NAME_LEN = 40;
 const int MAX_COMMAND_NAME_LEN = 120;
 const int MAX_OUTPUT_LEN = 500;
-const int DELTA = 10;
-const double SPECIAL_SAMPLE = 5;
+const int DELTA = 4;
+const double SPECIAL_SAMPLE = 0.4;
 const int TAYLOR_LIMIT = 4;
 const int ENG_ALPHABET_POWER = 26;
 const int SUBSTITUTION_REASON = 12;
@@ -22,7 +22,7 @@ void dump_num(FILE *png, node_t *root);
 void dump_var(FILE *png, node_t *root);
 void dump_op(FILE *png, node_t *root);
 void dump_val(FILE *png, node_t *root);
-void tex_dump_type(FILE *tex, node_t *root, bool allow_sub = true);
+void tex_dump_type(FILE *tex, node_t **root, bool allow_sub = true);
 void latex_dump(FILE *tex, node_t *root);
 void sub_latex_dump(FILE *tex, node_t *root);
 void add_latex_dump(FILE *tex, node_t *root);
@@ -64,5 +64,6 @@ void third_question(FILE *tex, node_t *root);
 void include_graphic_latex(FILE *tex);
 int find_free_sub(void);
 void latex_dump_substitutions(FILE *tex);
+void sst_latex_dump(FILE *tex, node_t *root);
 
 #endif

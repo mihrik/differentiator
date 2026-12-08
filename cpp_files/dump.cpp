@@ -202,6 +202,11 @@ void dump_val(FILE *png, node_t *root)
 
                     break;
                  }
+        case SST :
+                 {
+                    fprintf(png, "node%d [shape=circle; style = filled; fillcolor = \"#39e6b5\"; color = \"#000000\";\n", node_num);
+                    fprintf(png, "  label = \"%c\"; ]\n\n", root->value.sub);
+                 }
     }
 }
 
@@ -209,58 +214,69 @@ void latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "$");
 
-    tex_dump_type(tex, root, false);
+    tex_dump_type(tex, &root, false);
 
     fprintf(tex, "$\n");
 }
 
-void tex_dump_type(FILE *tex, node_t *root, bool allow_sub)
+void tex_dump_type(FILE *tex, node_t **root, bool allow_sub)
 {
-    if (allow_sub && get_node_leafs(root) >= SUBSTITUTION_REASON)
+    if (allow_sub && get_node_leafs(*root) >= SUBSTITUTION_REASON)
     {
         int idx = find_free_sub();
 
         if (idx >= 0)
         {
-            substitutions[idx] = _CN;
-            fprintf(tex, "{%c}", 'A' + idx);
-            return;
+            substitutions[idx] = copy_node(*root, NULL);
+            (*root)->type = SST;
+            (*root)->value.sub = 'A' + idx;
         }
     }
 
-    switch (root->type)
+    switch ((*root)->type)
     {
         case NUM:
         {
-            if (root->value.number < -EPSILON)
+            if ((*root)->value.number < -EPSILON)
             {
-                fprintf(tex, "(%lg)", root->value.number);
+                fprintf(tex, "(%lg)", (*root)->value.number);
 
                 break;
             }
-            fprintf(tex, "{%lg}", root->value.number);
+            fprintf(tex, "{%lg}", (*root)->value.number);
 
             break;
         }
         case VAR:
         {
-            var_latex_dump(tex, root);
+            var_latex_dump(tex, *root);
 
             break;
         }
         case OP:
         {
-            op_latex_dump(tex, root);
+            op_latex_dump(tex, *root);
+
+            break;
+        }
+        case SST:
+        {
+            sst_latex_dump(tex, *root);
         }
     }
+}
+
+void sst_latex_dump(FILE *tex, node_t *root)
+{
+    fprintf(tex, "{%c}", root->value.sub);
 }
 
 void sub_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, "-");
-    tex_dump_type(tex, root->right_child);
+    tex_dump_type(tex, &root->right_child);
     fprintf(tex, ")");
     operations[SUB - 1].met_in_equation = true;
 }
@@ -268,9 +284,9 @@ void sub_latex_dump(FILE *tex, node_t *root)
 void add_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, "+");
-    tex_dump_type(tex, root->right_child);
+    tex_dump_type(tex, &root->right_child);
     fprintf(tex, ")");
     operations[ADD - 1].met_in_equation = true;
 }
@@ -278,9 +294,9 @@ void add_latex_dump(FILE *tex, node_t *root)
 void mul_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "{");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, "\\cdot");
-    tex_dump_type(tex, root->right_child);
+    tex_dump_type(tex, &root->right_child);
     fprintf(tex, "}");
     operations[MUL - 1].met_in_equation = true;
 }
@@ -289,9 +305,9 @@ void div_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\frac");
     fprintf(tex, "{");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, "}{");
-    tex_dump_type(tex, root->right_child);
+    tex_dump_type(tex, &root->right_child);
     fprintf(tex, "}");
     operations[DIV - 1].met_in_equation = true;
 }
@@ -305,7 +321,7 @@ void exp_latex_dump(FILE *tex, node_t *root)
     else
     {
         fprintf(tex, "(");
-        tex_dump_type(tex, root->left_child);
+        tex_dump_type(tex, &root->left_child);
         fprintf(tex, ")^");
     }
 
@@ -316,7 +332,7 @@ void exp_latex_dump(FILE *tex, node_t *root)
     else
     {
         fprintf(tex, "{");
-        tex_dump_type(tex, root->right_child);
+        tex_dump_type(tex, &root->right_child);
         fprintf(tex, "}");
     }
     operations[EXP - 1].met_in_equation = true;
@@ -325,7 +341,7 @@ void exp_latex_dump(FILE *tex, node_t *root)
 void cos_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\cos(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[COS - 1].met_in_equation = true;
 }
@@ -333,7 +349,7 @@ void cos_latex_dump(FILE *tex, node_t *root)
 void sin_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\sin(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[SIN - 1].met_in_equation = true;
 }
@@ -341,7 +357,7 @@ void sin_latex_dump(FILE *tex, node_t *root)
 void tan_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\tan(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[TAN - 1].met_in_equation = true;
 }
@@ -349,7 +365,7 @@ void tan_latex_dump(FILE *tex, node_t *root)
 void cot_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\cot(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[COT - 1].met_in_equation = true;
 }
@@ -357,7 +373,7 @@ void cot_latex_dump(FILE *tex, node_t *root)
 void arccos_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\cos^{-1}(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[ARCCOS - 1].met_in_equation = true;
 }
@@ -365,7 +381,7 @@ void arccos_latex_dump(FILE *tex, node_t *root)
 void arcsin_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\sin^{-1}(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[ARCSIN - 1].met_in_equation = true;
 }
@@ -373,7 +389,7 @@ void arcsin_latex_dump(FILE *tex, node_t *root)
 void arctan_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\tan^{-1}(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[ARCTAN - 1].met_in_equation = true;
 }
@@ -381,7 +397,7 @@ void arctan_latex_dump(FILE *tex, node_t *root)
 void arccot_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\cot^{-1}(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[ARCCOT - 1].met_in_equation = true;
 }
@@ -389,7 +405,7 @@ void arccot_latex_dump(FILE *tex, node_t *root)
 void ch_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\cosh(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[CH - 1].met_in_equation = true;
 }
@@ -397,7 +413,7 @@ void ch_latex_dump(FILE *tex, node_t *root)
 void sh_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\sinh(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[SH - 1].met_in_equation = true;
 }
@@ -405,7 +421,7 @@ void sh_latex_dump(FILE *tex, node_t *root)
 void th_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\tanh(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[TH - 1].met_in_equation = true;
 }
@@ -413,7 +429,7 @@ void th_latex_dump(FILE *tex, node_t *root)
 void cth_latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "\\coth(");
-    tex_dump_type(tex, root->left_child);
+    tex_dump_type(tex, &root->left_child);
     fprintf(tex, ")");
     operations[CTH - 1].met_in_equation = true;
 }
@@ -423,13 +439,12 @@ void log_latex_dump(FILE *tex, node_t *root)
     if (root->left_child->type == NUM && is_zero(root->left_child->value.number - exp(1)))
     {
         fprintf(tex, "\\ln(");
-
     }
     else
     {
         fprintf(tex, "\\log");
         fprintf(tex, "_{");
-        tex_dump_type(tex, root->left_child);
+        tex_dump_type(tex, &root->left_child);
         fprintf(tex, "}(");
     }
 
@@ -439,7 +454,7 @@ void log_latex_dump(FILE *tex, node_t *root)
     }
     else
     {
-        tex_dump_type(tex, root->right_child);
+        tex_dump_type(tex, &root->right_child);
         fprintf(tex, ")");
     }
 }
@@ -456,23 +471,27 @@ void print_instructions(FILE *tex)
 void first_question(FILE *tex, node_t *root, variable var)
 {
     bool error = false;
+    node_t *croot = _CN;
     fprintf(tex, "1. Найти производную функции y = f(x), если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    tex_dump_type(tex, root, false);
+    tex_dump_type(tex, &croot, false);
     fprintf(tex, "$\\\\\n");
+    print_html(croot, FNAME, PIC_NAME);
     node_t *firder = find_derivative(root, &error, VAR_X);
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
-    tex_dump_type(tex, firder, false);
+    tex_dump_type(tex, &firder, false);
     tree_dtor(firder);
     fprintf(tex, "$");
     fprintf(tex, "\\\\\n");
     fprintf(tex, "\\textsf{Решение}:\\\\\n");
     fprintf(tex, "$");
-    mathematical_analysis(tex, root, var);
+    mathematical_analysis(tex, croot, var);
+    print_html(croot, FNAME, PIC_NAME);
     fprintf(tex, "$\\\\\\\\\n");
     latex_dump_substitutions(tex);
+    tree_dtor(croot);
 }
 
 void second_question(FILE *tex, node_t *root)
@@ -480,14 +499,14 @@ void second_question(FILE *tex, node_t *root)
     fprintf(tex, "2. Найти уравнение касательной прямой функции $y = f(x)$ в точке $x_0$, если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    tex_dump_type(tex, root, false);
+    tex_dump_type(tex, &root, false);
     fprintf(tex, ", x_0 = %lg", SPECIAL_SAMPLE);
     fprintf(tex, "$\\\\\\\\");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     node_t *tangent_line = get_tangent_line(root, SPECIAL_SAMPLE);
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    tex_dump_type(tex, tangent_line, false);
+    tex_dump_type(tex, &tangent_line, false);
     tree_dtor(tangent_line);
     fprintf(tex, "$\\\\\n");
     fprintf(tex, "\\textsf{Решение}:\\\\\n");
@@ -501,11 +520,11 @@ void third_question(FILE *tex, node_t *root)
     fprintf(tex, "y = ");
     fprintf(tex, "$");
     node_t *taylor = taylor_series(root, SPECIAL_SAMPLE, TAYLOR_LIMIT);
-    tex_dump_type(tex, root,false);
+    tex_dump_type(tex, &root, false);
     fprintf(tex, "$\\\\\n");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
-    tex_dump_type(tex, taylor, false);
+    tex_dump_type(tex, &taylor, false);
     fprintf(tex, " + o((x-%lg)^%d)\\\\", SPECIAL_SAMPLE, TAYLOR_LIMIT);
     fprintf(tex, "$");
     fprintf(tex, "\\\\\n");
@@ -554,9 +573,9 @@ void mathematical_analysis(FILE *tex, node_t *root, variable var)
     node_t *derivative = find_derivative(root, &err, var);
 
     fprintf(tex, "%d) (", operation_num++);
-    tex_dump_type(tex, root, false);
+    tex_dump_type(tex, &root, false);
     fprintf(tex, ")' = ");
-    tex_dump_type(tex, derivative, false);
+    tex_dump_type(tex, &derivative, false);
     fprintf(tex, "\\\\");
 
     mathematical_analysis(tex, root->left_child, var);
@@ -872,6 +891,7 @@ void gnu_graphics(node_t *node, FILE *gnu)
                 case UKS: return;
             }
         }
+        case SST: break;
     }
 }
 
@@ -894,13 +914,19 @@ int find_free_sub(void)
 
 void latex_dump_substitutions(FILE *tex)
 {
-    for(size_t i = 0; i < ENG_ALPHABET_POWER; i++)
+    for (size_t i = 0; i < ENG_ALPHABET_POWER; i++)
     {
         if (substitutions[i] != NULL)
         {
             fprintf(tex, "${%c} = ", 'A' + (int)i);
             op_latex_dump(tex, substitutions[i]);
             fprintf(tex, "$\\\\\n");
+        }
+    }
+    for (size_t i = 0; i < ENG_ALPHABET_POWER; i++)
+    {
+        if (substitutions[i] != NULL)
+        {
             tree_dtor(substitutions[i]);
             substitutions[i] = NULL;
         }

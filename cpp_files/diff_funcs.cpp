@@ -46,6 +46,7 @@ double eval_equation(node_t *root, double x_meaning)
                  {
                       return calculations(root, x_meaning);
                  }
+        case SST : return NAN;
     }
 
     return 0;

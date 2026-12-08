@@ -50,7 +50,8 @@ typedef enum type_t
 {
     NUM = 1,
     VAR = 2,
-    OP  = 3
+    OP  = 3,
+    SST = 4
 } type_t;
 
 typedef union val_type
@@ -58,6 +59,7 @@ typedef union val_type
     double number;
     arithmetic_op op;
     variable var;
+    int sub;
 } val_type;
 
 typedef struct node_t
