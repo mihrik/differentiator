@@ -66,5 +66,6 @@ node_t * get_num(const char *str, int *idx);
 node_t * get_tangent_line(node_t *root, double var_value);
 int factorial(int n);
 node_t * taylor_series(node_t *root, double x0, int n);
+int get_node_leafs(const node_t *node);
 
 #endif

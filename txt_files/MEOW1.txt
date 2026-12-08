@@ -3,18 +3,54 @@ digraph {
 splines=line;
 node1 [color="BLACK", penwidth=1];
 node1 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
+  label = "exp"; ]
 
 node1 -> node2 [color="BLACK", penwidth=1];
-node2 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
+node2 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "div"; ]
 
-node1 -> node3 [color="BLACK", penwidth=1];
+node2 -> node3 [color="BLACK", penwidth=1];
 node3 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "cos"; ]
+  label = "sub"; ]
 
 node3 -> node4 [color="BLACK", penwidth=1];
-node4 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+node4 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "exp"; ]
+
+node4 -> node5 [color="BLACK", penwidth=1];
+node5 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
   label = "X"; ]
+
+node4 -> node6 [color="BLACK", penwidth=1];
+node6 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "3"; ]
+
+node3 -> node7 [color="BLACK", penwidth=1];
+node7 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "exp"; ]
+
+node7 -> node8 [color="BLACK", penwidth=1];
+node8 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "X"; ]
+
+node7 -> node9 [color="BLACK", penwidth=1];
+node9 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2"; ]
+
+node2 -> node10 [color="BLACK", penwidth=1];
+node10 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
+  label = "sub"; ]
+
+node10 -> node11 [color="BLACK", penwidth=1];
+node11 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "X"; ]
+
+node10 -> node12 [color="BLACK", penwidth=1];
+node12 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2"; ]
+
+node1 -> node13 [color="BLACK", penwidth=1];
+node13 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "0.5"; ]
 
 }

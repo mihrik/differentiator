@@ -25,3 +25,4 @@
 #define _DR                diff(node->right_child, var)
 #define _CL                copy_node(node->left_child, NULL)
 #define _CR                copy_node(node->right_child, NULL)
+#define _CN                copy_node(root, NULL)

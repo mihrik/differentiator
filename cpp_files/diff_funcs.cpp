@@ -6,7 +6,7 @@
 #define RETURN_EVAL_NODE_(sign) {\
     return eval_equation(root->left_child, x_meaning) sign eval_equation(root->right_child, x_meaning);\
 }
-// TODO graphic, kasatelnaya, taylor, *substitutions
+
 double calculations (node_t *root, double x_meaning)
 {
     switch (root->value.op)
@@ -39,7 +39,7 @@ double calculations (node_t *root, double x_meaning)
 double eval_equation(node_t *root, double x_meaning)
 {
     switch (root->type)
-    { // TODO all intermidiate calculations to file
+    {
         case NUM: return root->value.number;
         case VAR: return x_meaning;
         case OP :
@@ -601,4 +601,15 @@ node_t * taylor_series(node_t *root, double x0, int n)
     tree_dtor(derivative);
 
     return taylor;
+}
+
+int get_node_leafs(const node_t *node)
+{
+    if (node == NULL)
+        return 0;
+
+    if (node->left_child == NULL && node->right_child == NULL)
+        return 1;
+    else
+        return get_node_leafs(node->left_child) + get_node_leafs(node->right_child);
 }

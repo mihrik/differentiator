@@ -1,6 +1,8 @@
 #include "../h_files/dump.h"
 #include "../h_files/colors.h"
 #include "../h_files/tree.h"
+#include "../h_files/dsl.h"
+#include "../h_files/diff.h"
 
 static const int MAX_OPERATION_NAME_LEN = 10;
 
@@ -33,6 +35,8 @@ static operation operations[] =
     {.name = "sh"    , .op = SH    , .latex_f = sh_latex_dump    , .met_in_equation = false},
     {.name = "ch"    , .op = CH    , .latex_f = ch_latex_dump    , .met_in_equation = false}
 };
+
+static node_t * substitutions[ENG_ALPHABET_POWER] = {};
 
 static int pic_num = 0;
 static int node_num = 0;
@@ -234,7 +238,7 @@ void tex_dump_type(FILE *tex, node_t *root)
         }
         case OP:
         {
-            op_latex_dump(tex, root);
+            op_latex_dump(tex, root, false);
         }
     }
 }
@@ -443,19 +447,20 @@ void first_question(FILE *tex, node_t *root, variable var)
     fprintf(tex, "1. Найти производную функции y = f(x), если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    op_latex_dump(tex, root);
+    op_latex_dump(tex, root, false);
     fprintf(tex, "$\\\\\n");
     node_t *firder = find_derivative(root, &error, VAR_X);
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
-    op_latex_dump(tex, firder);
+    op_latex_dump(tex, firder, true);
     tree_dtor(firder);
     fprintf(tex, "$");
     fprintf(tex, "\\\\\n");
     fprintf(tex, "\\textsf{Решение}:\\\\\n");
     fprintf(tex, "$");
-    mathematical_analysis(tex, root, var);
+    mathematical_analysis(tex, root, var, 0);
     fprintf(tex, "$\\\\\\\\\n");
+    latex_dump_substitutions(tex);
 }
 
 void second_question(FILE *tex, node_t *root)
@@ -463,14 +468,14 @@ void second_question(FILE *tex, node_t *root)
     fprintf(tex, "2. Найти уравнение касательной прямой функции $y = f(x)$ в точке $x_0$, если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    op_latex_dump(tex, root);
+    op_latex_dump(tex, root, false);
     fprintf(tex, ", x_0 = %lg", SPECIAL_SAMPLE);
     fprintf(tex, "$\\\\\\\\");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     node_t *tangent_line = get_tangent_line(root, SPECIAL_SAMPLE);
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    op_latex_dump(tex, tangent_line);
+    op_latex_dump(tex, tangent_line, false);
     tree_dtor(tangent_line);
     fprintf(tex, "$\\\\\n");
     fprintf(tex, "\\textsf{Решение}:\\\\\n");
@@ -479,15 +484,15 @@ void second_question(FILE *tex, node_t *root)
 
 void third_question(FILE *tex, node_t *root)
 {
-    fprintf(tex, "3. Разложить функцию y = f(x) по формуле Тейлора до $о(x-x_0)^n$, если:\\\\\n");
+    fprintf(tex, "3. Разложить функцию y = f(x) по формуле Тейлора до $o(x-x_0)^n$, если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
     node_t *taylor = taylor_series(root, SPECIAL_SAMPLE, TAYLOR_LIMIT);
-    op_latex_dump(tex, root);
+    op_latex_dump(tex, root,false);
     fprintf(tex, "$\\\\\n");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
-    op_latex_dump(tex, taylor);
+    op_latex_dump(tex, taylor, false);
     fprintf(tex, " + o((x-%lg)^%d)\\\\", SPECIAL_SAMPLE, TAYLOR_LIMIT);
     fprintf(tex, "$");
     fprintf(tex, "\\\\\n");
@@ -526,7 +531,7 @@ void teach_me(FILE *tex, node_t *root, variable var)
     fclose(tex);
 }
 
-void mathematical_analysis(FILE *tex, node_t *root, variable var)
+void mathematical_analysis(FILE *tex, node_t *root, variable var, int iteration)
 {
     if (root == NULL || root->type == NUM || root->type == VAR)
         return;
@@ -534,18 +539,36 @@ void mathematical_analysis(FILE *tex, node_t *root, variable var)
     bool err = false;
     node_t *derivative = find_derivative(root, &err, var);
 
-    fprintf(tex, "%d) (", operation_num++);
-    op_latex_dump(tex, root);
-    fprintf(tex, ")' = ");
-    op_latex_dump(tex, derivative);
+    if (iteration != 0)
+    {
+        fprintf(tex, "%d) (", operation_num++);
+        op_latex_dump(tex, root, true);
+        fprintf(tex, ")' = ");
+        op_latex_dump(tex, derivative, true);
+        fprintf(tex, "\\\\");
+    }
+    mathematical_analysis(tex, root->left_child, var, iteration++);
+    mathematical_analysis(tex, root->right_child, var, iteration++);
     tree_dtor(derivative);
-    fprintf(tex, "\\\\");
-    mathematical_analysis(tex, root->left_child, var);
-    mathematical_analysis(tex, root->right_child, var);
 }
 
-void op_latex_dump(FILE *tex, node_t *root)
+void op_latex_dump(FILE *tex, node_t *root, bool allow_sub)
 {
+    static int iteration = 0;
+
+
+    if (iteration++ != 0 && allow_sub && get_node_leafs(root) >= SUBSTITUTION_REASON)
+    {
+        int idx = find_free_sub();
+
+        if (idx >= 0)
+        {
+            substitutions[idx] = _CN;
+            fprintf(tex, "%c", 'A' + idx);
+            return;
+        }
+    }
+
     if (root->left_child == NULL)
     {
         switch (root->type)
@@ -863,6 +886,37 @@ void gnu_graphics(node_t *node, FILE *gnu)
                 }
                 case UKS: return;
             }
+        }
+    }
+}
+
+int find_free_sub(void)
+{
+    int idx = -1;
+
+    for (int i = 0; i < ENG_ALPHABET_POWER; i++)
+    {
+        if (substitutions[i] == NULL)
+        {
+            idx = i;
+
+            return idx;
+        }
+    }
+
+    return idx;
+}
+
+void latex_dump_substitutions(FILE *tex)
+{
+    for(size_t i = 0; i < ENG_ALPHABET_POWER; i++)
+    {
+        if (substitutions[i] != NULL)
+        {
+            fprintf(tex, "$%c = ", 'A' + (int)i);
+            op_latex_dump(tex, substitutions[i], false);
+            fprintf(tex, "$\\\\\n");
+            free(substitutions[i]);
         }
     }
 }
