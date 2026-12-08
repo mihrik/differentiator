@@ -209,13 +209,25 @@ void latex_dump(FILE *tex, node_t *root)
 {
     fprintf(tex, "$");
 
-    tex_dump_type(tex, root);
+    tex_dump_type(tex, root, false);
 
     fprintf(tex, "$\n");
 }
 
-void tex_dump_type(FILE *tex, node_t *root)
+void tex_dump_type(FILE *tex, node_t *root, bool allow_sub)
 {
+    if (allow_sub && get_node_leafs(root) >= SUBSTITUTION_REASON)
+    {
+        int idx = find_free_sub();
+
+        if (idx >= 0)
+        {
+            substitutions[idx] = _CN;
+            fprintf(tex, "%c", 'A' + idx);
+            return;
+        }
+    }
+
     switch (root->type)
     {
         case NUM:
@@ -238,7 +250,7 @@ void tex_dump_type(FILE *tex, node_t *root)
         }
         case OP:
         {
-            op_latex_dump(tex, root, false);
+            op_latex_dump(tex, root);
         }
     }
 }
@@ -447,12 +459,12 @@ void first_question(FILE *tex, node_t *root, variable var)
     fprintf(tex, "1. Найти производную функции y = f(x), если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    op_latex_dump(tex, root, false);
+    tex_dump_type(tex, root, false);
     fprintf(tex, "$\\\\\n");
     node_t *firder = find_derivative(root, &error, VAR_X);
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
-    op_latex_dump(tex, firder, true);
+    tex_dump_type(tex, firder, false);
     tree_dtor(firder);
     fprintf(tex, "$");
     fprintf(tex, "\\\\\n");
@@ -468,18 +480,19 @@ void second_question(FILE *tex, node_t *root)
     fprintf(tex, "2. Найти уравнение касательной прямой функции $y = f(x)$ в точке $x_0$, если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    op_latex_dump(tex, root, false);
+    tex_dump_type(tex, root, false);
     fprintf(tex, ", x_0 = %lg", SPECIAL_SAMPLE);
     fprintf(tex, "$\\\\\\\\");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     node_t *tangent_line = get_tangent_line(root, SPECIAL_SAMPLE);
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    op_latex_dump(tex, tangent_line, false);
+    tex_dump_type(tex, tangent_line, false);
     tree_dtor(tangent_line);
     fprintf(tex, "$\\\\\n");
     fprintf(tex, "\\textsf{Решение}:\\\\\n");
     fprintf(tex, "\\textbf{Очевидно.}\\\\\\\\\n");
+    latex_dump_substitutions(tex);
 }
 
 void third_question(FILE *tex, node_t *root)
@@ -488,11 +501,11 @@ void third_question(FILE *tex, node_t *root)
     fprintf(tex, "y = ");
     fprintf(tex, "$");
     node_t *taylor = taylor_series(root, SPECIAL_SAMPLE, TAYLOR_LIMIT);
-    op_latex_dump(tex, root,false);
+    tex_dump_type(tex, root,false);
     fprintf(tex, "$\\\\\n");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
-    op_latex_dump(tex, taylor, false);
+    tex_dump_type(tex, taylor, false);
     fprintf(tex, " + o((x-%lg)^%d)\\\\", SPECIAL_SAMPLE, TAYLOR_LIMIT);
     fprintf(tex, "$");
     fprintf(tex, "\\\\\n");
@@ -502,6 +515,7 @@ void third_question(FILE *tex, node_t *root)
     fprintf(tex, "\\sum_{k=0}^{n} \\frac{f^{(k)}(x_0)}{k!} (x-x_0)^k + o((x-x_0)^n), \\quad x \\to x_0\\\\");
     fprintf(tex, "$");
     tree_dtor(taylor);
+    latex_dump_substitutions(tex);
 }
 
 void include_graphic_latex(FILE *tex)
@@ -542,9 +556,9 @@ void mathematical_analysis(FILE *tex, node_t *root, variable var, int iteration)
     if (iteration != 0)
     {
         fprintf(tex, "%d) (", operation_num++);
-        op_latex_dump(tex, root, true);
+        tex_dump_type(tex, root, true);
         fprintf(tex, ")' = ");
-        op_latex_dump(tex, derivative, true);
+        tex_dump_type(tex, derivative, true);
         fprintf(tex, "\\\\");
     }
     mathematical_analysis(tex, root->left_child, var, iteration++);
@@ -552,35 +566,8 @@ void mathematical_analysis(FILE *tex, node_t *root, variable var, int iteration)
     tree_dtor(derivative);
 }
 
-void op_latex_dump(FILE *tex, node_t *root, bool allow_sub)
+void op_latex_dump(FILE *tex, node_t *root)
 {
-    static int iteration = 0;
-
-
-    if (iteration++ != 0 && allow_sub && get_node_leafs(root) >= SUBSTITUTION_REASON)
-    {
-        int idx = find_free_sub();
-
-        if (idx >= 0)
-        {
-            substitutions[idx] = _CN;
-            fprintf(tex, "%c", 'A' + idx);
-            return;
-        }
-    }
-
-    if (root->left_child == NULL)
-    {
-        switch (root->type)
-        {
-            case NUM: fprintf(tex, "%lg", root->value.number); break;
-            case VAR: fprintf(tex, "x"); break;
-            case OP: break;
-        }
-
-        return;
-    }
-
     operations[root->value.op - 1].latex_f(tex, root);
 }
 
@@ -914,9 +901,10 @@ void latex_dump_substitutions(FILE *tex)
         if (substitutions[i] != NULL)
         {
             fprintf(tex, "$%c = ", 'A' + (int)i);
-            op_latex_dump(tex, substitutions[i], false);
+            op_latex_dump(tex, substitutions[i]);
             fprintf(tex, "$\\\\\n");
             free(substitutions[i]);
+            substitutions[i] = NULL;
         }
     }
 }
