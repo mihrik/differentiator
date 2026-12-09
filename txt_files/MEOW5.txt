@@ -1,8 +1,0 @@
-digraph {
-
-splines=line;
-node1 [color="BLACK", penwidth=1];
-node1 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-}
