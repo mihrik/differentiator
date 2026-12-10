@@ -482,7 +482,7 @@ void print_instructions(FILE *tex)
 
 void tex_dump_sub(FILE *tex, node_t *root)
 {
-    node_t *copy = copy_node(root, NULL);
+    node_t *copy = _CN;
     do_substitutions(&copy, false);
 
     fprintf(tex, "$");
@@ -707,216 +707,90 @@ void draw_graph(node_t *node, FILE *gnu)
     fclose(gnu);
 }
 
+void num_gnu_graphics(node_t *node, FILE* gnu)
+{
+    fprintf(gnu, "%lg", node->value.number);
+}
+
+void var_gnu_graphics(node_t *node, FILE* gnu)
+{
+    switch (node->value.var)
+    {
+        case VAR_X: fprintf(gnu, "%c", 'x'); break;
+        case VAR_Y: fprintf(gnu, "%c", 'y'); break;
+        case VAR_Z: fprintf(gnu, "%c", 'z'); break;
+        case UKV  : return;
+    }
+}
+
+#define GNU_ELEMENTARY_OP(sign) {\
+    putc('(', gnu);\
+    gnu_graphics(node->left_child, gnu);\
+    putc(')', gnu);\
+    fprintf(gnu, #sign);\
+    putc('(', gnu);\
+    gnu_graphics(node->right_child, gnu);\
+    putc(')', gnu);\
+}
+
+void gnu_log_graphics(node_t *node, FILE *gnu)
+{
+    fprintf(gnu, "(log(");
+    gnu_graphics(node->right_child, gnu);
+    putc(')', gnu);
+    fprintf(gnu, "/");
+    fprintf(gnu, "log(");
+    gnu_graphics(node->left_child, gnu);
+    putc(')', gnu);
+    putc(')', gnu);
+}
+
+#define GNU_UNARY_OP(op) {\
+    fprintf(gnu, #op "(");\
+    gnu_graphics(node->left_child, gnu);\
+    putc(')', gnu);\
+}
+
+void op_gnu_graphics(node_t *node, FILE *gnu)
+{
+    switch (node->value.op)
+    {
+        case ADD: GNU_ELEMENTARY_OP(+)       ; break;
+        case SUB: GNU_ELEMENTARY_OP(-)       ; break;
+        case MUL: GNU_ELEMENTARY_OP(*)       ; break;
+        case DIV: GNU_ELEMENTARY_OP(/)       ; break;
+        case EXP: GNU_ELEMENTARY_OP(**)      ; break;
+        case LOG: gnu_log_graphics(node, gnu); break;
+        case COS: GNU_UNARY_OP(cos);         ; break;
+        case SIN: GNU_UNARY_OP(sin);         ; break;
+        case TAN: GNU_UNARY_OP(tan);         ; break;
+        case COT: fprintf(gnu, "(1/"); GNU_UNARY_OP(tan); putc(')', gnu); break;
+        case ARCSIN: GNU_UNARY_OP(asin)      ; break;
+        case ARCCOS: GNU_UNARY_OP(acos)      ; break;
+        case ARCTAN: GNU_UNARY_OP(atan)      ; break;
+        case ARCCOT: fprintf(gnu, "(%lf-", M_PI / 2); GNU_UNARY_OP(atan); putc(')', gnu); break;
+        case SH: GNU_UNARY_OP(sinh)          ; break;
+        case CH: GNU_UNARY_OP(cosh)          ; break;
+        case TH: GNU_UNARY_OP(tanh)          ; break;
+        case CTH: fprintf(gnu, "(1/"); GNU_UNARY_OP(tanh); putc(')', gnu); break;
+        case LN: GNU_UNARY_OP(ln)            ; break;
+        case UKS: return;
+    }
+}
+
 void gnu_graphics(node_t *node, FILE *gnu)
 {
     switch (node->type)
     {
-        case NUM: fprintf(gnu, "%lg", node->value.number); break;
-        case VAR:
-        {
-            switch (node->value.var)
-            {
-                case VAR_X: fprintf(gnu, "%c", 'x'); break;
-                case VAR_Y: fprintf(gnu, "%c", 'y'); break;
-                case VAR_Z: fprintf(gnu, "%c", 'z'); break;
-                case UKV  : return;
-            }
-
-            break;
-        }
-        case OP:
-        {
-            switch (node->value.op)
-            {
-                case ADD:
-                {
-                    putc('(', gnu);
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc('+', gnu);
-                    putc('(', gnu);
-                    gnu_graphics(node->right_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case SUB:
-                {
-                    putc('(', gnu);
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc('-', gnu);
-                    putc('(', gnu);
-                    gnu_graphics(node->right_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case MUL:
-                {
-                    putc('(', gnu);
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc('*', gnu);
-                    putc('(', gnu);
-                    gnu_graphics(node->right_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case DIV:
-                {
-                    putc('(', gnu);
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc('/', gnu);
-                    putc('(', gnu);
-                    gnu_graphics(node->right_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case EXP:
-                {
-                    putc('(', gnu);
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    fprintf(gnu, "**");
-                    putc('(', gnu);
-                    gnu_graphics(node->right_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case LOG:
-                {
-                    fprintf(gnu, "(log(");
-                    gnu_graphics(node->right_child, gnu);
-                    putc(')', gnu);
-                    fprintf(gnu, "/");
-                    fprintf(gnu, "log(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case COS:
-                {
-                    fprintf(gnu, "cos(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case SIN:
-                {
-                    fprintf(gnu, "sin(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case TAN:
-                {
-                    fprintf(gnu, "tan(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case COT:
-                {
-                    fprintf(gnu, "(1/");
-                    fprintf(gnu, "tan(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case ARCSIN:
-                {
-                    fprintf(gnu, "asin(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case ARCCOS:
-                {
-                    fprintf(gnu, "acos(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case ARCTAN:
-                {
-                    fprintf(gnu, "atan(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case ARCCOT:
-                {
-                    fprintf(gnu, "(%lf-", M_PI / 2);
-                    fprintf(gnu, "atan(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case SH:
-                {
-                    fprintf(gnu, "sinh(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case CH:
-                {
-                    fprintf(gnu, "cosh(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case TH:
-                {
-                    fprintf(gnu, "tanh(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case CTH:
-                {
-                    fprintf(gnu, "(1/");
-                    fprintf(gnu, "tanh(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case LN:
-                {
-                    fprintf(gnu, "ln(");
-                    gnu_graphics(node->left_child, gnu);
-                    putc(')', gnu);
-
-                    break;
-                }
-                case UKS: return;
-            }
-        }
+        case NUM: num_gnu_graphics(node, gnu); break;
+        case VAR: var_gnu_graphics(node, gnu); break;
+        case OP:  op_gnu_graphics(node, gnu);  break;
         case SST: break;
     }
 }
+
+#undef GNU_UNARY_OP
+#undef GNU_ELEMENTARY_OP
 
 int find_free_sub(void)
 {

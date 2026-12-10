@@ -68,5 +68,9 @@ void sst_latex_dump(FILE *tex, node_t **root);
 void do_substitutions(node_t **root, bool allow);
 void tex_dump_sub(FILE *tex, node_t *root);
 void clear_substitutions(void);
+void num_gnu_graphics(node_t *node, FILE* gnu);
+void var_gnu_graphics(node_t *node, FILE* gnu);
+void gnu_log_graphics(node_t *node, FILE *gnu);
+void op_gnu_graphics(node_t *node, FILE *gnu);
 
 #endif
