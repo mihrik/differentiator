@@ -518,7 +518,7 @@ node_t * get_exp(const char *str, int *idx)
     while (str[*idx] == '^')
     {
         (*idx)++;
-        node_t * right_node = get_exp(str, idx);
+        node_t * right_node = get_fractions(str, idx);
 
         left_node = _EXP(left_node, right_node);
     }

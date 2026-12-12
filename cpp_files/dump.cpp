@@ -517,16 +517,16 @@ void first_question(FILE *tex, node_t *root, variable var)
     latex_dump_substitutions(tex);
 }
 
-void second_question(FILE *tex, node_t *root)
+void second_question(FILE *tex, node_t *root, double taylor_dot)
 {
     fprintf(tex, "2. Найти уравнение касательной прямой функции $y = f(x)$ в точке $x_0$, если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
     tex_dump_type(tex, &root);
-    fprintf(tex, ", x_0 = %lg", SPECIAL_SAMPLE);
+    fprintf(tex, ", x_0 = %lg", taylor_dot);
     fprintf(tex, "$\\\\\\\\");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
-    node_t *tangent_line = get_tangent_line(root, SPECIAL_SAMPLE);
+    node_t *tangent_line = get_tangent_line(root, taylor_dot);
     fprintf(tex, "y = ");
     fprintf(tex, "$");
     tex_dump_type(tex, &tangent_line);
@@ -537,18 +537,18 @@ void second_question(FILE *tex, node_t *root)
     latex_dump_substitutions(tex);
 }
 
-void third_question(FILE *tex, node_t *root)
+void third_question(FILE *tex, node_t *root, tasks task)
 {
     fprintf(tex, "3. Разложить функцию y = f(x) по формуле Тейлора до $o(x-x_0)^n$, если:\\\\\n");
     fprintf(tex, "y = ");
     fprintf(tex, "$");
-    node_t *taylor = taylor_series(root, SPECIAL_SAMPLE, TAYLOR_LIMIT);
+    node_t *taylor = taylor_series(root, task.taylor_dot, task.taylor_lim, task);
     tex_dump_type(tex, &root);
     fprintf(tex, "$\\\\\n");
     fprintf(tex, "\\textsf{Ответ}:\\\\\n");
     fprintf(tex, "$");
     tex_dump_type(tex, &taylor);
-    fprintf(tex, " + o((x-%lg)^%d)\\\\", SPECIAL_SAMPLE, TAYLOR_LIMIT);
+    fprintf(tex, " + o((x-%lg)^%d)\\\\", task.taylor_dot, task.taylor_lim);
     fprintf(tex, "$");
     fprintf(tex, "\\\\\n");
     fprintf(tex, "\\textsf{Решение}:\\\\\n");
@@ -569,7 +569,7 @@ void include_graphic_latex(FILE *tex)
     fprintf(tex, "\\end{figure}\n");
 }
 
-void teach_me(FILE *tex, node_t *root, variable var)
+void teach_me(FILE *tex, node_t *root, variable var, tasks task)
 {
     print_instructions(tex);
     fprintf(tex, "\\textbf{\\S13. Производная. Дифференциал функции.}\\\\\\\\\n");
@@ -580,8 +580,8 @@ void teach_me(FILE *tex, node_t *root, variable var)
     fprintf(tex, "\n");
     fprintf(tex, "\\textsf{Задачи}\\\\\n");
     first_question(tex, root, var);
-    second_question(tex, root);
-    third_question(tex, root);
+    second_question(tex, root, task.taylor_dot);
+    third_question(tex, root, task);
     include_graphic_latex(tex);
     fprintf(tex, "\\end{document}\n");
     fclose(tex);
@@ -688,12 +688,14 @@ void print_rules(FILE *tex)
     constant_rule(tex);
 }
 
-void draw_graph(node_t *node, FILE *gnu)
+void draw_graph(node_t *node, FILE *gnu, tasks task)
 {
-    node_t *tangent_line = get_tangent_line(node, SPECIAL_SAMPLE);
-    node_t *taylor = taylor_series(node, SPECIAL_SAMPLE, TAYLOR_LIMIT);
-    fprintf(gnu, "set xrange [%lg:%lg]\n", SPECIAL_SAMPLE - DELTA, SPECIAL_SAMPLE + DELTA);
-    fprintf(gnu, "set yrange [%lg:%lg]\n", eval_equation(tangent_line, SPECIAL_SAMPLE) - DELTA, eval_equation(tangent_line, SPECIAL_SAMPLE) + DELTA);
+    double DELTA = task.scale;
+
+    node_t *tangent_line = get_tangent_line(node, task.taylor_dot);
+    node_t *taylor = taylor_series(node, task.taylor_dot, task.taylor_lim, task);
+    fprintf(gnu, "set xrange [%lg:%lg]\n", task.taylor_dot - DELTA, task.taylor_dot + DELTA);
+    fprintf(gnu, "set yrange [%lg:%lg]\n", eval_equation(tangent_line, task.taylor_dot) - DELTA, eval_equation(tangent_line, task.taylor_dot) + DELTA);
     fprintf(gnu, "set samples 2000\n");
     fputs("plot ", gnu);
     gnu_graphics(node, gnu);

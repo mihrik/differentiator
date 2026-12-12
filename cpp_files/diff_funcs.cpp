@@ -578,9 +578,9 @@ int factorial(int n)
     return 1;
 }
 
-node_t * taylor_series(node_t *root, double x0, int n)
+node_t * taylor_series(node_t *root, double x0, int n, tasks task)
 {
-    node_t *taylor = _NUM(eval_equation(root, SPECIAL_SAMPLE));
+    node_t *taylor = _NUM(eval_equation(root, task.taylor_dot));
     bool error = false;
     node_t *derivative = find_derivative(root, &error, VAR_X);
     node_t *tmp = derivative;
@@ -595,7 +595,7 @@ node_t * taylor_series(node_t *root, double x0, int n)
         }
 
 
-        taylor = _ADD(taylor, _MUL(_DIV(_NUM(eval_equation(derivative, SPECIAL_SAMPLE)), _NUM(factorial((int)i))), _EXP(_SUB(_VAR(VAR_X), _NUM(x0)), _NUM((double)i))));
+        taylor = _ADD(taylor, _MUL(_DIV(_NUM(eval_equation(derivative, task.taylor_dot)), _NUM(factorial((int)i))), _EXP(_SUB(_VAR(VAR_X), _NUM(x0)), _NUM((double)i))));
     }
 
     simplifier(&taylor, &error);
@@ -613,4 +613,19 @@ int get_node_leafs(const node_t *node)
         return 1;
     else
         return get_node_leafs(node->left_child) + get_node_leafs(node->right_child);
+}
+
+void read_tasks(tasks *task, FILE *fp)
+{
+    int ofs = -1;
+
+    fscanf(fp, " f(x) = %m[^\n]%n", &task->equation, &ofs);
+    if (ofs == -1)
+    {
+        return;
+    }
+
+    fscanf(fp, " TAYLOR = %lg", &task->taylor_dot);
+    fscanf(fp, " SCALE = %lg", &task->scale);
+    fscanf(fp, " TAYLOR_LIMIT = %d", &task->taylor_lim);
 }

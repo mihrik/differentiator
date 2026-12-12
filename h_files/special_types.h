@@ -38,6 +38,14 @@ typedef enum arithmetic_op
     UKS = 666
 } arithmetic_op;
 
+typedef struct tasks
+{
+    char *equation;
+    double taylor_dot;
+    double scale;
+    int taylor_lim;
+} tasks;
+
 typedef enum variable
 {
     VAR_X = 1,

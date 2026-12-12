@@ -3,430 +3,54 @@ digraph {
 splines=line;
 node1 [color="BLACK", penwidth=1];
 node1 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
+  label = "div"; ]
 
 node1 -> node2 [color="BLACK", penwidth=1];
 node2 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "add"; ]
+  label = "div"; ]
 
 node2 -> node3 [color="BLACK", penwidth=1];
 node3 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
+  label = "log"; ]
 
 node3 -> node4 [color="BLACK", penwidth=1];
-node4 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
+node4 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2.71828"; ]
 
-node4 -> node5 [color="BLACK", penwidth=1];
-node5 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "div"; ]
+node3 -> node5 [color="BLACK", penwidth=1];
+node5 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2"; ]
 
-node5 -> node6 [color="BLACK", penwidth=1];
-node6 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
+node2 -> node6 [color="BLACK", penwidth=1];
+node6 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
+  label = "X"; ]
 
-node6 -> node7 [color="BLACK", penwidth=1];
+node1 -> node7 [color="BLACK", penwidth=1];
 node7 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
   label = "mul"; ]
 
 node7 -> node8 [color="BLACK", penwidth=1];
 node8 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
+  label = "log"; ]
 
 node8 -> node9 [color="BLACK", penwidth=1];
-node9 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
+node9 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2.71828"; ]
 
-node9 -> node10 [color="BLACK", penwidth=1];
+node8 -> node10 [color="BLACK", penwidth=1];
 node10 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
+  label = "2"; ]
 
-node9 -> node11 [color="BLACK", penwidth=1];
+node7 -> node11 [color="BLACK", penwidth=1];
 node11 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
+  label = "log"; ]
 
 node11 -> node12 [color="BLACK", penwidth=1];
-node12 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
+node12 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
+  label = "2.71828"; ]
 
 node11 -> node13 [color="BLACK", penwidth=1];
 node13 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node8 -> node14 [color="BLACK", penwidth=1];
-node14 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node14 -> node15 [color="BLACK", penwidth=1];
-node15 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node14 -> node16 [color="BLACK", penwidth=1];
-node16 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node7 -> node17 [color="BLACK", penwidth=1];
-node17 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node17 -> node18 [color="BLACK", penwidth=1];
-node18 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node17 -> node19 [color="BLACK", penwidth=1];
-node19 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node6 -> node20 [color="BLACK", penwidth=1];
-node20 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node20 -> node21 [color="BLACK", penwidth=1];
-node21 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node21 -> node22 [color="BLACK", penwidth=1];
-node22 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node21 -> node23 [color="BLACK", penwidth=1];
-node23 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
-
-node20 -> node24 [color="BLACK", penwidth=1];
-node24 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node24 -> node25 [color="BLACK", penwidth=1];
-node25 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node24 -> node26 [color="BLACK", penwidth=1];
-node26 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node5 -> node27 [color="BLACK", penwidth=1];
-node27 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node27 -> node28 [color="BLACK", penwidth=1];
-node28 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node28 -> node29 [color="BLACK", penwidth=1];
-node29 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node28 -> node30 [color="BLACK", penwidth=1];
-node30 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node27 -> node31 [color="BLACK", penwidth=1];
-node31 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node31 -> node32 [color="BLACK", penwidth=1];
-node32 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node31 -> node33 [color="BLACK", penwidth=1];
-node33 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node4 -> node34 [color="BLACK", penwidth=1];
-node34 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node34 -> node35 [color="BLACK", penwidth=1];
-node35 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "0.5"; ]
-
-node34 -> node36 [color="BLACK", penwidth=1];
-node36 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node36 -> node37 [color="BLACK", penwidth=1];
-node37 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "div"; ]
-
-node37 -> node38 [color="BLACK", penwidth=1];
-node38 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node38 -> node39 [color="BLACK", penwidth=1];
-node39 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node39 -> node40 [color="BLACK", penwidth=1];
-node40 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node39 -> node41 [color="BLACK", penwidth=1];
-node41 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
-
-node38 -> node42 [color="BLACK", penwidth=1];
-node42 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node42 -> node43 [color="BLACK", penwidth=1];
-node43 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node42 -> node44 [color="BLACK", penwidth=1];
-node44 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node37 -> node45 [color="BLACK", penwidth=1];
-node45 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node45 -> node46 [color="BLACK", penwidth=1];
-node46 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node45 -> node47 [color="BLACK", penwidth=1];
-node47 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node36 -> node48 [color="BLACK", penwidth=1];
-node48 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "-0.5"; ]
-
-node3 -> node49 [color="BLACK", penwidth=1];
-node49 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "add"; ]
-
-node49 -> node50 [color="BLACK", penwidth=1];
-node50 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node50 -> node51 [color="BLACK", penwidth=1];
-node51 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node51 -> node52 [color="BLACK", penwidth=1];
-node52 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node51 -> node53 [color="BLACK", penwidth=1];
-node53 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
-
-node50 -> node54 [color="BLACK", penwidth=1];
-node54 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node54 -> node55 [color="BLACK", penwidth=1];
-node55 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "7"; ]
-
-node54 -> node56 [color="BLACK", penwidth=1];
-node56 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node49 -> node57 [color="BLACK", penwidth=1];
-node57 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "6"; ]
-
-node2 -> node58 [color="BLACK", penwidth=1];
-node58 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node58 -> node59 [color="BLACK", penwidth=1];
-node59 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node59 -> node60 [color="BLACK", penwidth=1];
-node60 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "div"; ]
-
-node60 -> node61 [color="BLACK", penwidth=1];
-node61 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node61 -> node62 [color="BLACK", penwidth=1];
-node62 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node62 -> node63 [color="BLACK", penwidth=1];
-node63 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node62 -> node64 [color="BLACK", penwidth=1];
-node64 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
-
-node61 -> node65 [color="BLACK", penwidth=1];
-node65 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node65 -> node66 [color="BLACK", penwidth=1];
-node66 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node65 -> node67 [color="BLACK", penwidth=1];
-node67 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node60 -> node68 [color="BLACK", penwidth=1];
-node68 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node68 -> node69 [color="BLACK", penwidth=1];
-node69 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node68 -> node70 [color="BLACK", penwidth=1];
-node70 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node59 -> node71 [color="BLACK", penwidth=1];
-node71 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "0.5"; ]
-
-node58 -> node72 [color="BLACK", penwidth=1];
-node72 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node72 -> node73 [color="BLACK", penwidth=1];
-node73 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node73 -> node74 [color="BLACK", penwidth=1];
-node74 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
-
-node73 -> node75 [color="BLACK", penwidth=1];
-node75 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node75 -> node76 [color="BLACK", penwidth=1];
-node76 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node75 -> node77 [color="BLACK", penwidth=1];
-node77 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node72 -> node78 [color="BLACK", penwidth=1];
-node78 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "7"; ]
-
-node1 -> node79 [color="BLACK", penwidth=1];
-node79 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "div"; ]
-
-node79 -> node80 [color="BLACK", penwidth=1];
-node80 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "1"; ]
-
-node79 -> node81 [color="BLACK", penwidth=1];
-node81 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "add"; ]
-
-node81 -> node82 [color="BLACK", penwidth=1];
-node82 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "1"; ]
-
-node81 -> node83 [color="BLACK", penwidth=1];
-node83 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node83 -> node84 [color="BLACK", penwidth=1];
-node84 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node84 -> node85 [color="BLACK", penwidth=1];
-node85 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node85 -> node86 [color="BLACK", penwidth=1];
-node86 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "div"; ]
-
-node86 -> node87 [color="BLACK", penwidth=1];
-node87 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node87 -> node88 [color="BLACK", penwidth=1];
-node88 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node88 -> node89 [color="BLACK", penwidth=1];
-node89 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node88 -> node90 [color="BLACK", penwidth=1];
-node90 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
-
-node87 -> node91 [color="BLACK", penwidth=1];
-node91 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node91 -> node92 [color="BLACK", penwidth=1];
-node92 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node91 -> node93 [color="BLACK", penwidth=1];
-node93 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node86 -> node94 [color="BLACK", penwidth=1];
-node94 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node94 -> node95 [color="BLACK", penwidth=1];
-node95 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node94 -> node96 [color="BLACK", penwidth=1];
-node96 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "2"; ]
-
-node85 -> node97 [color="BLACK", penwidth=1];
-node97 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "0.5"; ]
-
-node84 -> node98 [color="BLACK", penwidth=1];
-node98 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "add"; ]
-
-node98 -> node99 [color="BLACK", penwidth=1];
-node99 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "sub"; ]
-
-node99 -> node100 [color="BLACK", penwidth=1];
-node100 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "exp"; ]
-
-node100 -> node101 [color="BLACK", penwidth=1];
-node101 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node100 -> node102 [color="BLACK", penwidth=1];
-node102 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "3"; ]
-
-node99 -> node103 [color="BLACK", penwidth=1];
-node103 [shape=circle; style = filled; fillcolor = "#bdc951"; color = "#000000";
-  label = "mul"; ]
-
-node103 -> node104 [color="BLACK", penwidth=1];
-node104 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "7"; ]
-
-node103 -> node105 [color="BLACK", penwidth=1];
-node105 [shape=triangle; style = filled; fillcolor = "#27d921"; color = "#000000";
-  label = "X"; ]
-
-node98 -> node106 [color="BLACK", penwidth=1];
-node106 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
-  label = "6"; ]
-
-node83 -> node107 [color="BLACK", penwidth=1];
-node107 [shape=box; style = filled; fillcolor = "#6224c7"; color = "#000000";
   label = "2"; ]
 
 }

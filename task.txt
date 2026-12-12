@@ -1,0 +1,4 @@
+f(x) = log(2)(x)$
+TAYLOR = 0.4
+SCALE = 4
+TAYLOR_LIMIT = 4

@@ -65,7 +65,8 @@ node_t * get_num(const char *str, int *idx);
 [[noreturn]] void syntax_error(const char *str, int idx);
 node_t * get_tangent_line(node_t *root, double var_value);
 int factorial(int n);
-node_t * taylor_series(node_t *root, double x0, int n);
+node_t * taylor_series(node_t *root, double x0, int n, tasks task);
 int get_node_leafs(const node_t *node);
+void read_tasks(tasks *task, FILE *fp);
 
 #endif
